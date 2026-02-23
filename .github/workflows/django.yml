@@ -8,8 +8,11 @@ on:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
+    # ADD THESE TWO LINES HERE:
+    env:
+      DJANGO_SETTINGS_MODULE: mysite.settings
+
     strategy:
       max-parallel: 4
       matrix:
