@@ -47,7 +47,11 @@ SECRET_KEY = 'django-insecure-yo9i_9jjcjod^f6tyrsap7lh74idiie%o(636e*!=h)7eph1e9
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# Force Django to realize it is on HTTPS
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = True # Optional: Forces all traffic to HTTPS
+
+ALLOWED_HOSTS = ['pickleballclub-02558dfc950f.herokuapp.com', 'localhost', '127.0.0.1']
 
 
 # Application definition
