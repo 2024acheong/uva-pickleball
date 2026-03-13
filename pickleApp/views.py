@@ -29,7 +29,7 @@ def auth_receiver(request):
     # You could also authenticate the user here using the details from Google (https://docs.djangoproject.com/en/4.2/topics/auth/default/#how-to-log-a-user-in)
     request.session['user_data'] = user_data
  
-    return redirect('sign_in')
+    return redirect('home')
  
 def sign_out(request):
     del request.session['user_data']
@@ -37,3 +37,12 @@ def sign_out(request):
 
 def profile(request):
     return render(request, 'pickleApp/profile.html')
+
+def home(request):
+    if 'user_data' not in request.session:
+        return redirect('sign_in')
+    user_data = request.session.get('user_data')
+    if (request.user.is_staff if request.user.is_authenticated else False):
+        return render(request, "pickleApp/execHome.html")
+    
+    return render(request, "pickleApp/home.html")
