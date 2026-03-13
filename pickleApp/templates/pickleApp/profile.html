@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Profile – UVA Pickleball</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #1a1f3c;
+      --orange: #E8490F;
+      --lime:   #D4F13A;
+      --bg:     #f5f5f5;
+      --white:  #ffffff;
+      --border: #e8e8e8;
+      --muted:  #888;
+      --text:   #1a1a1a;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 44px; height: 44px;
+      background: var(--navy);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--lime);
+    }
+    .nav-logo-text {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .nav-logo-text span { color: var(--orange); }
+
+    .nav-back {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-back:hover { color: var(--navy); }
+
+    /* ── PAGE WRAPPER ── */
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+    }
+
+    /* ── PROFILE HEADER CARD ── */
+    .profile-header {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 2rem 2rem 1.75rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--border);
+    }
+
+    .avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .profile-name h1 {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+    .profile-name h1 span { color: var(--orange); }
+    .profile-name p {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: .3rem;
+    }
+
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      background: #edfce8;
+      color: #2d8a3e;
+      border-radius: 999px;
+      padding: .2rem .7rem;
+      font-size: .75rem;
+      font-weight: 700;
+      margin-top: .5rem;
+      letter-spacing: .03em;
+    }
+
+    /* ── GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      animation: fadeUp .4s ease both;
+    }
+    .card.full { grid-column: 1 / -1; }
+    .card:nth-child(1) { animation-delay: .05s; }
+    .card:nth-child(2) { animation-delay: .1s; }
+    .card:nth-child(3) { animation-delay: .15s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-label {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1.1rem;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: .6rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: .9rem;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row .key { color: var(--muted); font-weight: 500; }
+    .info-row .val { font-weight: 600; color: var(--navy); }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      text-align: center;
+    }
+    .stat-item .num {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1;
+    }
+    .stat-item .num span { color: var(--orange); }
+    .stat-item .desc {
+      font-size: .78rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: .3rem;
+    }
+
+    /* ── SIGN OUT ── */
+    .signout-wrap {
+      margin-top: 1.5rem;
+      text-align: right;
+    }
+    .btn-signout {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      padding: .6rem 1.4rem;
+      border-radius: 999px;
+      font-family: 'Inter', sans-serif;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: border-color .2s, color .2s;
+    }
+    .btn-signout:hover { border-color: var(--orange); color: var(--orange); }
+
+    @media (max-width: 540px) {
+      .grid { grid-template-columns: 1fr; }
+      .card.full { grid-column: 1; }
+      .profile-header { flex-direction: column; align-items: flex-start; }
+      .stat-grid { grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="/">
+      <div class="nav-logo-icon">V</div>
+      <div class="nav-logo-text">UVA <span>Pickleball</span></div>
+    </a>
+    <a class="nav-back" href="/">← Back to Home</a>
+  </nav>
+
+  <div class="page">
+
+    <div class="profile-header">
+      <img class="avatar"
+           src="{{ request.session.user_data.picture }}"
+           alt="Profile picture"
+           referrerpolicy="no-referrer"/>
+      <div class="profile-name">
+        <h1>{{ request.session.user_data.given_name }} <span>{{ request.session.user_data.family_name }}</span></h1>
+        <p>{{ request.session.user_data.email }}</p>
+        {% if request.session.user_data.email_verified %}
+          <div class="verified-badge">✓ Verified</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <div class="card">
+        <div class="card-label">Account</div>
+        <div class="info-row">
+          <span class="key">First name</span>
+          <span class="val">{{ request.session.user_data.given_name }}</span>
+        </div>
+        <div class="info-row">
+          <span class="key">Last name</span>
+          <span class="val">{{ request.session.user_data.family_name }}</span>
+        </div>
+        <div class="info-row">
+          <span class="key">Sign-in</span>
+          <span class="val">Google</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Membership</div>
+        <div class="info-row">
+          <span class="key">Status</span>
+          <span class="val">Active</span>
+        </div>
+        <div class="info-row">
+          <span class="key">Role</span>
+          <span class="val">Member</span>
+        </div>
+        <div class="info-row">
+          <span class="key">Skill level</span>
+          <span class="val">—</span>
+        </div>
+      </div>
+
+      <div class="card full">
+        <div class="card-label">Club Stats</div>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="num">—</div>
+            <div class="desc">Games Played</div>
+          </div>
+          <div class="stat-item">
+            <div class="num">—</div>
+            <div class="desc">Events Attended</div>
+          </div>
+          <div class="stat-item">
+            <div class="num">—</div>
+            <div class="desc">Wins</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="signout-wrap">
+      <a href="/sign-out" class="btn-signout">Sign out</a>
+    </div>
+
+  </div>
+
+</body>
+</html>
