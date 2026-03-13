@@ -34,3 +34,6 @@ def auth_receiver(request):
 def sign_out(request):
     del request.session['user_data']
     return redirect('sign_in')
+
+def profile(request):
+    return render(request, 'pickleApp/profile.html')
