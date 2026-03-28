@@ -1,6 +1,7 @@
 from django.db import models
 import uuid
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin, BaseUserManager
+from django.conf import settings
 # Create your models here.
 class UserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):
@@ -104,3 +105,27 @@ class EventRSVP(models.Model):
     status = models.CharField(max_length=50)
     created_at = models.DateTimeField(auto_now_add=True)
 
+class MessageThread(models.Model):
+    participants = models.ManyToManyField(settings.AUTH_USER_MODEL,related_name='threads')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)  # used to know if new messages exist
+
+    def __str__(self):
+        return f"Thread {self.id} with {self.participants.count()} participants"
+
+class Message(models.Model):
+    """
+    Individual messages in a thread.
+    """
+    thread = models.ForeignKey(MessageThread, on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sent_messages')
+    content = models.TextField(blank=True, null=True)
+    attachment = models.FileField(upload_to='message_attachments/', blank=True, null=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
+    read_by = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='read_messages', blank=True)
+
+    class Meta:
+        ordering = ['timestamp']  #newest last
+
+    def __str__(self):
+        return f"Message {self.id} from {self.sender.username} at {self.timestamp}"
