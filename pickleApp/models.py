@@ -128,4 +128,4 @@ class Message(models.Model):
         ordering = ['timestamp']  #newest last
 
     def __str__(self):
-        return f"Message {self.id} from {self.sender.username} at {self.timestamp}"
+        return f"Message {self.id} from {self.sender.email} at {self.timestamp}"
