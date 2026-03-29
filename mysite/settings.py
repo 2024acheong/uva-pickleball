@@ -56,6 +56,8 @@ ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
+LOGIN_URL = '/sign-in/'
+
 # Automatically add the Heroku host if it exists in the environment
 HEROKU_APP_NAME = os.environ.get('HEROKU_APP_NAME')
 if HEROKU_APP_NAME:
