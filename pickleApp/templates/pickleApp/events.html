@@ -1,0 +1,47 @@
+{% extends 'pickleApp/base.html' %}
+{% block title %}Events | UVA Pickleball{% endblock %}
+
+{% block content %}
+<header>
+    <h1 style="font-size: 2.5rem; font-weight: 900; color: var(--navy);">Club Events</h1>
+    <p style="color: var(--muted); margin-bottom: 2rem;">Sign up for practices, tournaments, and socials.</p>
+</header>
+
+<div class="event-grid">
+    {% for item in event_data %}
+   <div class="card {% if item.is_registered %}card-registered{% else %}card-unregistered{% endif %}">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--navy);">{{ item.event.title }}</h3>
+            <span class="badge {{ item.event.event_type|lower }}">{{ item.event.event_type }}</span>
+        </div>
+
+        <div style="font-size: 0.9rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.5rem;">
+            <div>📅 {{ item.event.start_time|date:"D, M d" }}</div>
+            <div>⏰ {{ item.event.start_time|date:"g:i A" }} - {{ item.event.end_time|date:"g:i A" }}</div>
+            <div>📍 {{ item.event.location.name|default:"TBA" }}</div>
+        </div>
+
+        <div style="margin-top: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700;">
+                <span>Capacity</span>
+                <span>{{ item.rsvp_count }} / {{ item.event.capacity }}</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: {{ item.fill_percentage|default_if_none:'0' }}%;"></div>
+            </div>
+        </div>
+
+        {% if item.is_registered %}
+            <button class="btn-join" style="width: 100%; margin-top: 1rem; cursor: default;">✓ Registered</button>
+        {% else %}
+            <form action="{% url 'event_signup' item.event.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="btn-dark" style="margin-top: 1rem;">Sign Up</button>
+            </form>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p>No upcoming events.</p>
+    {% endfor %}
+</div>
+{% endblock %}
