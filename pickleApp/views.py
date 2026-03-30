@@ -63,13 +63,13 @@ def sign_out(request):
     
 #     return render(request, "pickleApp/home.html")
 # ── Main pages ───────────────────────────────────────────────────────────────
-# @login_required
+@login_required
 def home(request):
     announcements = Announcement.objects.order_by('-published_at')[:5]
-    # events_registered = EventRSVP.objects.filter(user=request.user).count()
+    events_registered = EventRSVP.objects.filter(user=request.user).count()
     context = {
         'announcements':     announcements,
-        # 'events_registered': events_registered,
+        'events_registered': events_registered,
     }
     if request.user.is_staff:
         return render(request, 'pickleApp/execHome.html', context)
@@ -173,7 +173,7 @@ def dev_login(request):
     return redirect('home')"""
 
 # ── Events ────────────────────────────────────────────────────────────────
-# @login_required
+@login_required
 def events(request):
     events = Event.objects.all().order_by('start_time')
     event_data = []
@@ -197,7 +197,7 @@ def events(request):
 
     return render(request, 'pickleApp/events.html', {'event_data': event_data})
 
-# @login_required
+@login_required
 def event_signup(request, event_id):
     if not request.user.is_authenticated:
         return redirect('sign_in')
