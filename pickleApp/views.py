@@ -8,11 +8,11 @@ from google.auth.transport import requests
 from django.contrib.auth import login
 from django.utils import timezone
 from django.db import models
-from .models import MessageThread, Message, User, Profile
+from .models import MessageThread, Message, User, Profile, Announcement, Event, EventRSVP
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 
- 
+ # ── Auth ────────────────────────────────────────────────────────────────────
 @csrf_exempt
 def sign_in(request):
     return render(request, 'pickleApp/sign_in.html')
@@ -50,18 +50,46 @@ def sign_out(request):
     del request.session['user_data']
     return redirect('sign_in')
 
-def profile(request):
-    return render(request, 'pickleApp/profile.html')
+# def profile(request):
+#     return render(request, 'pickleApp/profile.html')
 
-def home(request):
-    #if 'user_data' not in request.session:
-        #return redirect('sign_in')
-    user_data = request.session.get('user_data')
-    if (request.user.is_staff if request.user.is_authenticated else False):
-        return render(request, "pickleApp/execHome.html")
+# def home(request):
+#     #if 'user_data' not in request.session:
+#         #return redirect('sign_in')
+#     user_data = request.session.get('user_data')
+#     if (request.user.is_staff if request.user.is_authenticated else False):
+#         return render(request, "pickleApp/execHome.html")
     
-    return render(request, "pickleApp/home.html")
+#     return render(request, "pickleApp/home.html")
+# ── Main pages ───────────────────────────────────────────────────────────────
+@login_required
+def home(request):
+    announcements = Announcement.objects.order_by('-published_at')[:5]
+    events_registered = EventRSVP.objects.filter(user=request.user).count()
+    context = {
+        'announcements':     announcements,
+        'events_registered': events_registered,
+    }
+    if request.user.is_staff:
+        return render(request, 'pickleApp/execHome.html', context)
+    return render(request, 'pickleApp/home.html', context)
 
+
+@login_required
+def profile(request):
+    prof = get_object_or_404(Profile, user=request.user)
+    context = {
+        'profile':           prof,
+        'email':             request.user.email,
+        'role':              'Officer' if request.user.is_staff else 'Member',
+        'events_registered': EventRSVP.objects.filter(user=request.user).count(),
+        'events_attended':   EventRSVP.objects.filter(user=request.user, status='attended').count(),
+        'picture':           request.session.get('user_data', {}).get('picture', ''),
+        'email_verified':    request.session.get('user_data', {}).get('email_verified', False),
+    }
+    return render(request, 'pickleApp/profile.html', context)
+
+# ── Messaging ────────────────────────────────────────────────────────────────
 @login_required
 def messaging_home(request):
     threads = request.user.threads.all().order_by('-updated_at')
