@@ -23,4 +23,5 @@ urlpatterns = [
     #path('dev-login/', views.dev_login, name='dev_login'),
     path('messages/search-users/', views.search_users, name='search_users'),
     path('messages/create-thread/', views.create_thread, name='create_thread'),
+    path('execHome/', views.execHome, name="execHome")
 ]
