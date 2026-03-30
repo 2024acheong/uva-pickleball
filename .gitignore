@@ -111,6 +111,13 @@ venv.bak/
 .dmypy.json
 dmypy.json
 
+.idea/workspace.xml
+
+# Specific project secrets
+core/.env
+
+staticfiles/
+
+media/
+
 .idea/
-workspace.xml
-*.pyc
