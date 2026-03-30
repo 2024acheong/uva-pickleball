@@ -72,7 +72,7 @@ def home(request):
     }
     if request.user.is_staff:
         return render(request, 'pickleApp/execHome.html', context)
-    return render(request, 'pickleApp/home.html', context)
+    return render(request, 'pickleApp/home2.html', context)
 
 
 @login_required
@@ -171,3 +171,32 @@ def dev_login(request):
     login(request, user)
     return redirect('home')"""
 
+# ── Events ────────────────────────────────────────────────────────────────
+# @login_required
+def events(request):
+    events = Event.objects.all().order_by('start_time')
+    event_data = []
+
+    for event in events:
+        rsvp_count = EventRSVP.objects.filter(event=event).count()
+        is_registered = EventRSVP.objects.filter(event=event, user=request.user).exists()
+        
+        # Calculate progress bar percentage
+        fill_percentage = (rsvp_count / event.capacity * 100) if event.capacity else 0
+        
+        event_data.append({
+            'event': event,
+            'rsvp_count': rsvp_count,
+            'is_registered': is_registered,
+            'fill_percentage': fill_percentage
+        })
+
+    return render(request, 'pickleApp/events.html', {'event_data': event_data})
+
+# @login_required
+def event_signup(request, event_id):
+    if request.method == 'POST':
+        event = get_object_or_404(Event, id=event_id)
+        # Prevent double RSVP
+        EventRSVP.objects.get_or_create(event=event, user=request.user, defaults={'status': 'registered'})
+    return redirect('events')

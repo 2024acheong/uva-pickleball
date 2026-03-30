@@ -8,7 +8,13 @@ urlpatterns = [
     path('auth-receiver/', views.auth_receiver, name='auth_receiver'),
     path('profile/', views.profile, name='profile'),
     path("", views.home, name="home"),
-    
+
+    # ── Nav pages ──────────────────────────────────────────────
+    # To add a new page: add a path() here, a view below, and a
+    # template that starts with {% extends 'pickleApp/base.html' %}
+    # ───────────────────────────────────────────────────────────
+    path('events/', views.events, name='events'),
+    path('events/signup/<uuid:event_id>/', views.event_signup, name='event_signup'),
     # ── Messaging ───────────────────────────────────────────────
     path('messages/', views.messaging_home, name='messaging_home'),
     path('messages/thread/<int:thread_id>/', views.thread_view, name='thread_view'),
