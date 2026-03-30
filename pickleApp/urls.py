@@ -8,6 +8,8 @@ urlpatterns = [
     path('auth-receiver/', views.auth_receiver, name='auth_receiver'),
     path('profile/', views.profile, name='profile'),
     path("", views.home, name="home"),
+    
+    # ── Messaging ───────────────────────────────────────────────
     path('messages/', views.messaging_home, name='messaging_home'),
     path('messages/thread/<int:thread_id>/', views.thread_view, name='thread_view'),
     path('messages/thread/<int:thread_id>/fetch_new_messages/', views.fetch_new_messages, name='fetch_new_messages'),
