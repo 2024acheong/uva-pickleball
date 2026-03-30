@@ -1,78 +1,90 @@
-{% extends 'pickleApp/base.html' %}
-{% block title %}Home | UVA Pickleball{% endblock %}
-{% load static %}
-{% block content %}
-<!-- HERO -->
-    <section class="hero">
-      <img src="{% static 'pickleApp/images/hero-pickleball.png' %}"
-           alt="Students playing pickleball at UVA"/>
-      <div class="hero-overlay"></div>
-      <div class="hero-body">
-        <span class="hero-tag">Official Club of UVA</span>
-        <h1>Dink Like <em>A'Hoo.</em></h1>
-        <p>Whether you're a 5.0 player or just picked up a paddle, join the most energetic club on Grounds. Practices, tournaments, and social events.</p>
-        <a class="btn-hero" href="/events/">View Upcoming Events</a>
-      </div>
-    </section>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UVA Pickleball</title>
 
-    <!-- TWO-COL -->
-    <div class="two-col">
+<style>
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f5f5;
+}
+/* Top right profile button */
+.top-bar {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+.profile-btn {
+    padding: 10px 18px;
+    border: none;
+    background: #232D4B;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.profile-btn:hover {
+    background: #1a2238;
+}
 
-      <!-- ANNOUNCEMENTS -->
-      <div>
-        <h2 class="section-heading">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          Club Announcements
-        </h2>
+/* Center content */
+.container {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+h1 {
+    font-size: 56px;
+    margin-bottom: 10px;
+}
+.subtitle {
+    font-size: 22px;
+    margin-bottom: 40px;
+    color: #555;
+}
+.exec-btn {
+    padding: 16px 32px;
+    font-size: 18px;
+    border: none;
+    background: #E57200;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.exec-btn:hover {
+    background: #c55f00;
+}
+</style>
+</head>
+<body>
+<div class="top-bar">
+    <a href="{% url 'profile' %}">
+        <button class="profile-btn">View Profile</button>
+    </a>
+</div>
 
-        <div class="announcements">
-          {% for ann in announcements %}
-          <div class="ann-card {% if ann.pinned %}pinned{% endif %}">
-            <div class="ann-top">
-              <span class="ann-title">{{ ann.title }}</span>
-              <span class="ann-date">
-                {% if ann.published_at %}{{ ann.published_at|date:"M d" }}{% endif %}
-              </span>
-            </div>
-            <p class="ann-body">{{ ann.body }}</p>
-          </div>
-          {% empty %}
-          <p class="no-data">No announcements yet.</p>
-          {% endfor %}
-        </div>
-      </div>
+<div class="container">
+    <h1>UVA Pickleball</h1>
+    <div class="subtitle">The Largest Club at UVA</div>
+    <button id="execBtn" class="exec-btn" onclick="applyExec()">
+    Sign Up for Exec.
+    </button>
 
-      <!-- DASHBOARD -->
-      <div class="right-col">
-
-        <!-- Welcome card -->
-        <div class="card">
-          <div class="card-header">Welcome Back!</div>
-          <div class="card-body">
-            <div class="stat-box">
-              <div class="num">{{ events_registered }}</div>
-              <div class="label">Events Registered</div>
-            </div>
-            <a class="btn-dark" href="/cville-smash/">
-              Register at Cville Smash
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-          </div>
-        </div>
-
-        <!-- Partners card -->
-        <div class="card">
-          <div class="card-header">Our Partners</div>
-          <div class="card-body">
-            <div class="partners">
-              <span class="partner-chip">Cville Smash</span>
-              <span class="partner-chip">Selkirk Sport</span>
-              <span class="partner-chip">Bodo's Bagels</span>
-              <span class="partner-chip">UVA Intramural Sports</span>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-{% endblock %}
+    <script>
+    function applyExec() {
+        const btn = document.getElementById("execBtn");
+        btn.innerText = "Applied!";
+        btn.disabled = true;
+        btn.style.background = "gray";
+        btn.style.cursor = "not-allowed";
+    }
+    </script>
+</div>
+</body>
+</html>
