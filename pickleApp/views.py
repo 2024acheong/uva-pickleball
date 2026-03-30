@@ -207,3 +207,11 @@ def event_signup(request, event_id):
         # Prevent double RSVP
         EventRSVP.objects.get_or_create(event=event, user=request.user, defaults={'status': 'registered'})
     return redirect('events')
+
+def execHome(request):
+    announcements = Announcement.objects.order_by('-published_at')[:5]
+    context = {
+        'announcements':     announcements,
+    }
+    return render(request, 'pickleApp/execHome.html', context)
+
