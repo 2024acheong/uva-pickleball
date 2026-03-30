@@ -121,3 +121,5 @@ staticfiles/
 media/
 
 .idea/
+
+db.sqlite3
