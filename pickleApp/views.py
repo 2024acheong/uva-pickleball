@@ -1,18 +1,11 @@
 import os
  
-from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render, redirect, get_object_or_404
+from django.http import HttpResponse
+from django.shortcuts import render, redirect
 from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
-from google.auth.transport import requests 
-from django.contrib.auth import login
-from django.utils import timezone
-from django.db import models
-from .models import MessageThread, Message, User, Profile, Announcement, Event, EventRSVP
-from django.contrib.auth.decorators import login_required
-from django.db.models import Q
-
- # ── Auth ────────────────────────────────────────────────────────────────────
+from google.auth.transport import requests
+ 
 @csrf_exempt
 def sign_in(request):
     return render(request, 'pickleApp/sign_in.html')
@@ -31,172 +24,25 @@ def auth_receiver(request):
         )
     except ValueError:
         return HttpResponse(status=403)
-    
-    user, created = User.objects.get_or_create(email=user_data['email'])
-    profile, _ = Profile.objects.get_or_create(user=user)
-    if not profile.first_name:
-        profile.first_name = user_data.get('given_name', '')
-        profile.last_name = user_data.get('family_name', '')
-        profile.save()
-
-    user.backend = 'django.contrib.auth.backends.ModelBackend'
-    login(request, user)
-    request.session['user_data'] = user_data
-
+ 
+    # In a real app, I'd also save any new user here to the database.
     # You could also authenticate the user here using the details from Google (https://docs.djangoproject.com/en/4.2/topics/auth/default/#how-to-log-a-user-in)
+    request.session['user_data'] = user_data
+ 
     return redirect('home')
  
 def sign_out(request):
     del request.session['user_data']
     return redirect('sign_in')
 
-# def profile(request):
-#     return render(request, 'pickleApp/profile.html')
-
-# def home(request):
-#     #if 'user_data' not in request.session:
-#         #return redirect('sign_in')
-#     user_data = request.session.get('user_data')
-#     if (request.user.is_staff if request.user.is_authenticated else False):
-#         return render(request, "pickleApp/execHome.html")
-    
-#     return render(request, "pickleApp/home.html")
-# ── Main pages ───────────────────────────────────────────────────────────────
-# @login_required
-def home(request):
-    announcements = Announcement.objects.order_by('-published_at')[:5]
-    # events_registered = EventRSVP.objects.filter(user=request.user).count()
-    context = {
-        'announcements':     announcements,
-        # 'events_registered': events_registered,
-    }
-    if request.user.is_staff:
-        return render(request, 'pickleApp/execHome.html', context)
-    return render(request, 'pickleApp/home2.html', context)
-
-
-@login_required
 def profile(request):
-    prof = get_object_or_404(Profile, user=request.user)
-    context = {
-        'profile':           prof,
-        'email':             request.user.email,
-        'role':              'Officer' if request.user.is_staff else 'Member',
-        'events_registered': EventRSVP.objects.filter(user=request.user).count(),
-        'events_attended':   EventRSVP.objects.filter(user=request.user, status='attended').count(),
-        'picture':           request.session.get('user_data', {}).get('picture', ''),
-        'email_verified':    request.session.get('user_data', {}).get('email_verified', False),
-    }
-    return render(request, 'pickleApp/profile.html', context)
+    return render(request, 'pickleApp/profile.html')
 
-# ── Messaging ────────────────────────────────────────────────────────────────
-@login_required
-def messaging_home(request):
-    threads = request.user.threads.all().order_by('-updated_at')
-    selected_thread = threads.first() if threads.exists() else None
-    messages = selected_thread.messages.all() if selected_thread else []
-    return render(request, 'pickleApp/messages.html', {'threads': threads, 'selected_thread': selected_thread, 'messages': messages})
-
-@login_required
-def thread_view(request, thread_id):
-    thread = get_object_or_404(MessageThread, id=thread_id, participants=request.user)
-    threads = request.user.threads.all().order_by('-updated_at')
-    messages = thread.messages.all()
-    return render(request, 'pickleApp/messages.html', {'threads': threads,'selected_thread': thread,'messages': messages,})
-
-@login_required
-def fetch_new_messages(request, thread_id):
-    thread = get_object_or_404(MessageThread, id=thread_id, participants=request.user)
-    last_timestamp = request.GET.get('since')
-    if last_timestamp:
-        from django.utils.dateparse import parse_datetime
-        last_dt = parse_datetime(last_timestamp)
-        new_messages = thread.messages.filter(timestamp__gt=last_dt)
-    else:
-        new_messages = thread.messages.none()
+def home(request):
+    if 'user_data' not in request.session:
+        return redirect('sign_in')
+    user_data = request.session.get('user_data')
+    if (request.user.is_staff if request.user.is_authenticated else False):
+        return render(request, "pickleApp/execHome.html")
     
-    data = [{'sender':f"{msg.sender.profile.first_name} {msg.sender.profile.last_name}", 'content': msg.content, 'timestamp': msg.timestamp.isoformat()} for msg in new_messages]
-    from django.http import JsonResponse
-    return JsonResponse({'messages': data})
-
-@login_required
-def send_message(request, thread_id):
-    if request.method == 'POST':
-        thread = get_object_or_404(MessageThread, id=thread_id, participants=request.user)
-        content = request.POST.get('content')
-        if content:
-            Message.objects.create(thread=thread, sender=request.user, content=content)
-            thread.save()  # updates updated_at
-    return redirect('thread_view', thread_id=thread_id)
-
-@login_required
-def search_users(request):
-    query = request.GET.get('q', '')
-    results = []
-    if query:
-        profiles = Profile.objects.filter(
-            Q(first_name__icontains=query) | Q(last_name__icontains=query)
-        ).exclude(user=request.user)
-        results = [{'id': p.user.id, 'name': f'{p.first_name} {p.last_name}'} for p in profiles]
-    return JsonResponse({'users': results})
-
-@login_required
-def create_thread(request):
-    if request.method == 'POST':
-        user_id = request.POST.get('user_id')
-        other_user = get_object_or_404(User, id=user_id)
-        
-        # Check if thread already exists between these two users
-        existing = MessageThread.objects.filter(
-            participants=request.user
-        ).filter(
-            participants=other_user
-        ).annotate(
-            count=models.Count('participants')
-        ).filter(count=2).first()
-        
-        if existing:
-            return redirect('thread_view', thread_id=existing.id)
-        
-        # Create new thread
-        thread = MessageThread.objects.create()
-        thread.participants.add(request.user, other_user)
-        return redirect('thread_view', thread_id=thread.id)
-"""
-def dev_login(request):
-    from pickleApp.models import User
-    from django.contrib.auth import login
-    user = User.objects.get(email='test1@test.com')
-    user.backend = 'django.contrib.auth.backends.ModelBackend'
-    login(request, user)
-    return redirect('home')"""
-
-# ── Events ────────────────────────────────────────────────────────────────
-# @login_required
-def events(request):
-    events = Event.objects.all().order_by('start_time')
-    event_data = []
-
-    for event in events:
-        rsvp_count = EventRSVP.objects.filter(event=event).count()
-        is_registered = EventRSVP.objects.filter(event=event, user=request.user).exists()
-        
-        # Calculate progress bar percentage
-        fill_percentage = (rsvp_count / event.capacity * 100) if event.capacity else 0
-        
-        event_data.append({
-            'event': event,
-            'rsvp_count': rsvp_count,
-            'is_registered': is_registered,
-            'fill_percentage': fill_percentage
-        })
-
-    return render(request, 'pickleApp/events.html', {'event_data': event_data})
-
-# @login_required
-def event_signup(request, event_id):
-    if request.method == 'POST':
-        event = get_object_or_404(Event, id=event_id)
-        # Prevent double RSVP
-        EventRSVP.objects.get_or_create(event=event, user=request.user, defaults={'status': 'registered'})
-    return redirect('events')
+    return render(request, "pickleApp/home.html")
