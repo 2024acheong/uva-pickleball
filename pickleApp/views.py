@@ -177,10 +177,13 @@ def dev_login(request):
 def events(request):
     events = Event.objects.all().order_by('start_time')
     event_data = []
+    user = request.user if request.user.is_authenticated else None
 
     for event in events:
         rsvp_count = EventRSVP.objects.filter(event=event).count()
-        is_registered = EventRSVP.objects.filter(event=event, user=request.user).exists()
+        is_registered = False
+        if user is not None:
+            is_registered = EventRSVP.objects.filter(event=event, user=user).exists()
         
         # Calculate progress bar percentage
         fill_percentage = (rsvp_count / event.capacity * 100) if event.capacity else 0
@@ -196,6 +199,9 @@ def events(request):
 
 # @login_required
 def event_signup(request, event_id):
+    if not request.user.is_authenticated:
+        return redirect('sign_in')
+
     if request.method == 'POST':
         event = get_object_or_404(Event, id=event_id)
         # Prevent double RSVP

@@ -12,7 +12,7 @@
    <div class="card {% if item.is_registered %}card-registered{% else %}card-unregistered{% endif %}">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
             <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--navy);">{{ item.event.title }}</h3>
-            <span class="badge {{ item.event.event_type|lower }}">{{ item.event.event_type }}</span>
+            <span class="badge {{ item.event.event_type|slugify }}">{{ item.event.event_type }}</span>
         </div>
 
         <div style="font-size: 0.9rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.5rem;">
@@ -33,11 +33,13 @@
 
         {% if item.is_registered %}
             <button class="btn-join" style="width: 100%; margin-top: 1rem; cursor: default;">✓ Registered</button>
-        {% else %}
+        {% elif request.user.is_authenticated %}
             <form action="{% url 'event_signup' item.event.id %}" method="POST">
                 {% csrf_token %}
                 <button type="submit" class="btn-dark" style="margin-top: 1rem;">Sign Up</button>
             </form>
+        {% else %}
+            <a href="{% url 'sign_in' %}" class="btn-dark" style="display: inline-block; margin-top: 1rem; text-align: center; width: 100%;">Log In to Sign Up</a>
         {% endif %}
     </div>
     {% empty %}
