@@ -5,7 +5,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.csrf import csrf_exempt
 from google.oauth2 import id_token
 from google.auth.transport import requests 
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.utils import timezone
 from django.db import models
 from .models import MessageThread, Message, User, Profile, Announcement, Event, EventRSVP
@@ -47,7 +47,8 @@ def auth_receiver(request):
     return redirect('home')
  
 def sign_out(request):
-    del request.session['user_data']
+    request.session.pop('user_data', None)
+    logout(request)
     return redirect('sign_in')
 
 # def profile(request):
@@ -72,7 +73,7 @@ def home(request):
     }
     if request.user.is_staff:
         return render(request, 'pickleApp/execHome.html', context)
-    return render(request, 'pickleApp/home2.html', context)
+    return render(request, 'pickleApp/home.html', context)
 
 
 @login_required
