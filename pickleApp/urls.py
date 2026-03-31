@@ -20,8 +20,12 @@ urlpatterns = [
     path('messages/thread/<int:thread_id>/', views.thread_view, name='thread_view'),
     path('messages/thread/<int:thread_id>/fetch_new_messages/', views.fetch_new_messages, name='fetch_new_messages'),
     path('messages/thread/<int:thread_id>/send_message/', views.send_message, name='send_message'),
-    #path('dev-login/', views.dev_login, name='dev_login'),
+    path('dev-login/', views.dev_login, name='dev_login'),
     path('messages/search-users/', views.search_users, name='search_users'),
     path('messages/create-thread/', views.create_thread, name='create_thread'),
-    path('execHome/', views.execHome, name="execHome")
+    path('execHome/', views.execHome, name="execHome"),
+    path('manage-roles/', views.manage_roles, name='manage_roles'),
+    path('events/create/', views.create_event, name='create_event'),
+    path('events/edit/<uuid:event_id>/', views.edit_event, name='edit_event'),
+    path('events/delete/<uuid:event_id>/', views.delete_event, name='delete_event'),
 ]
