@@ -163,14 +163,14 @@ def create_thread(request):
         thread = MessageThread.objects.create()
         thread.participants.add(request.user, other_user)
         return redirect('thread_view', thread_id=thread.id)
-
+"""
 def dev_login(request):
     from pickleApp.models import User
     from django.contrib.auth import login
     user = User.objects.get(email='test@test.com')
     user.backend = 'django.contrib.auth.backends.ModelBackend'
     login(request, user)
-    return redirect('home')
+    return redirect('home')"""
 
 # ── Events ────────────────────────────────────────────────────────────────
 @login_required
@@ -202,7 +202,7 @@ def event_signup(request, event_id):
 
     if request.method == 'POST':
         event = get_object_or_404(Event, id=event_id)
-        # Prevent double RSVP
+        #double RSVP
         EventRSVP.objects.get_or_create(event=event, user=request.user, defaults={'status': 'registered'})
     return redirect('events')
 
@@ -213,10 +213,10 @@ def execHome(request):
     }
     return render(request, 'pickleApp/execHome.html', context)
 
-#@login_required
+@login_required
 def manage_roles(request):
-    #if not request.user.is_staff:
-        #return redirect('home')
+    if not request.user.is_staff:
+        return redirect('home')
     
     users = User.objects.all().prefetch_related('userrole_set__role')
     roles = Role.objects.all()
@@ -236,7 +236,6 @@ def manage_roles(request):
                 target_user.save()
         elif action == 'remove':
             UserRole.objects.filter(user=target_user, role=role).delete()
-            # If removing an officer role, revoke is_staff
             if role.name.lower() in ['officer', 'admin', 'administrator']:
                 target_user.is_staff = False
                 target_user.save()
