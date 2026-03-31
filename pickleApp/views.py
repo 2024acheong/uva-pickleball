@@ -64,12 +64,11 @@ def sign_out(request):
     
 #     return render(request, "pickleApp/home.html")
 # ── Main pages ───────────────────────────────────────────────────────────────
-@login_required
 def home(request):
-    announcements = Announcement.objects.order_by('-published_at')[:5]
-    events_registered = EventRSVP.objects.filter(user=request.user).count()
+    announcements = Announcement.objects.order_by('-pinned', '-published_at')[:10]
+    events_registered = EventRSVP.objects.filter(user=request.user).count() if request.user.is_authenticated else 0
     context = {
-        'announcements':     announcements,
+        'announcements': announcements,
         'events_registered': events_registered,
     }
     if request.user.is_staff:
@@ -168,7 +167,7 @@ def create_thread(request):
 def dev_login(request):
     from pickleApp.models import User
     from django.contrib.auth import login
-    user = User.objects.get(email='test1@test.com')
+    user = User.objects.get(email='test@test.com')
     user.backend = 'django.contrib.auth.backends.ModelBackend'
     login(request, user)
     return redirect('home')
@@ -307,3 +306,58 @@ def delete_event(request, event_id):
     if request.method == 'POST':
         get_object_or_404(Event, id=event_id).delete()
     return redirect('events')
+
+@login_required
+def create_announcement(request):
+    if not request.user.is_staff:
+        return redirect('home')
+    if request.method == 'POST':
+        from django.utils import timezone
+        season = Season.objects.filter(is_active=True).first()
+        if not season:
+            from datetime import date
+            season = Season.objects.create(
+                name='Default Season',
+                start_date=date.today(),
+                end_date=date(date.today().year, 12, 31),
+                is_active=True
+            )
+        Announcement.objects.create(
+            title=request.POST.get('title'),
+            body=request.POST.get('body'),
+            pinned=request.POST.get('pinned') == 'on',
+            visibility='public',
+            published_at=timezone.now(),
+            season=season,
+            created_by=request.user,
+        )
+    return redirect('home')
+
+@login_required
+def edit_announcement(request, announcement_id):
+    if not request.user.is_staff:
+        return redirect('home')
+    ann = get_object_or_404(Announcement, id=announcement_id)
+    if request.method == 'POST':
+        ann.title = request.POST.get('title')
+        ann.body = request.POST.get('body')
+        ann.save()
+    return redirect('home')
+
+@login_required
+def delete_announcement(request, announcement_id):
+    if not request.user.is_staff:
+        return redirect('home')
+    if request.method == 'POST':
+        get_object_or_404(Announcement, id=announcement_id).delete()
+    return redirect('home')
+
+@login_required
+def pin_announcement(request, announcement_id):
+    if not request.user.is_staff:
+        return redirect('home')
+    if request.method == 'POST':
+        ann = get_object_or_404(Announcement, id=announcement_id)
+        ann.pinned = not ann.pinned
+        ann.save()
+    return redirect('home')
