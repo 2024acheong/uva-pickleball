@@ -1,115 +1,160 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Exec Dashboard</title>
+{% extends 'pickleApp/base.html' %}
+{% block title %}Exec Dashboard | UVA Pickleball{% endblock %}
+{% load static %}
+{% block content %}
 
-<style>
-body {
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    background: #f4f4f4;
-}
+<!-- HERO -->
+<section class="hero">
+    <img src="{% static 'pickleApp/images/hero-pickleball.png' %}" alt="Students playing pickleball at UVA"/>
+    <div class="hero-overlay"></div>
+    <div class="hero-body">
+        <span class="hero-tag">Officer Dashboard</span>
+        <h1>Welcome Back, <em>Officer.</em></h1>
+        <p>Manage your club, post announcements, and keep the team organized.</p>
+        <a class="btn-hero" href="/events/">View Upcoming Events</a>
+    </div>
+</section>
 
-/* Top-right profile button */
-.top-bar {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-}
-
-.profile-btn {
-    padding: 10px 18px;
-    border: none;
-    background: #232D4B;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-}
-
-.profile-btn:hover {
-    background: #1a2238;
-}
-
-/* Main content */
-.container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: 80px;
-}
-
-h1 {
-    font-size: 48px;
-    margin-bottom: 10px;
-}
-
-.subtitle {
-    font-size: 22px;
-    color: #555;
-    margin-bottom: 40px;
-}
-
-.applicants {
-    background: white;
-    padding: 30px;
-    border-radius: 10px;
-    width: 400px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-}
-
-.applicants h2 {
-    margin-top: 0;
-    margin-bottom: 20px;
-}
-
-ul {
-    list-style: none;
-    padding: 0;
-}
-
-li {
-    padding: 10px;
-    border-bottom: 1px solid #eee;
-}
-
-li:last-child {
-    border-bottom: none;
-}
-</style>
-</head>
-
-<body>
-    <a href="{% url 'sign_out' %}">Sign Out</a>
-
-
-<div class="top-bar">
-    <a href="{% url 'messaging_home' %}">
-        <button class="messages-btn">Messages</button>
-    </a>
-    <a href="{% url 'profile' %}">
-        <button class="profile-btn">View Profile</button>
-    </a>
-</div>
-
-<div class="container">
-    <h1>Welcome Back</h1>
-    <div class="subtitle">You are signed in as an Executive Member</div>
-
-    <div class="applicants">
-        <h2>People Who Have Applied for Exec</h2>
-        <ul>
-            <li>Alex Thompson</li>
-            <li>Jordan Ramirez</li>
-            <li>Casey Nguyen</li>
-            <li>Taylor Brooks</li>
-            <li>Morgan Patel</li>
-            <li>Riley Carter</li>
-        </ul>
+<!-- OFFICER TOOLS -->
+<div style="padding: 2rem 0;">
+    <h2 class="section-heading">Officer Tools</h2>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem;">
+        <a href="{% url 'manage_roles' %}" style="text-decoration:none;">
+            <div style="background:#232D4B; color:white; padding:20px 30px; border-radius:8px; text-align:center; cursor:pointer; min-width:150px;">
+                <div style="font-size:2rem;">👥</div>
+                <div style="font-weight:700; margin-top:8px;">Manage Roles</div>
+            </div>
+        </a>
+        <a href="{% url 'events' %}" style="text-decoration:none;">
+            <div style="background:#E57200; color:white; padding:20px 30px; border-radius:8px; text-align:center; cursor:pointer; min-width:150px;">
+                <div style="font-size:2rem;">📅</div>
+                <div style="font-weight:700; margin-top:8px;">Manage Events</div>
+            </div>
+        </a>
+        <a href="{% url 'home' %}" style="text-decoration:none;">
+            <div style="background:#4CAF50; color:white; padding:20px 30px; border-radius:8px; text-align:center; cursor:pointer; min-width:150px;">
+                <div style="font-size:2rem;">📢</div>
+                <div style="font-weight:700; margin-top:8px;">Announcements</div>
+            </div>
+        </a>
+        <a href="{% url 'messaging_home' %}" style="text-decoration:none;">
+            <div style="background:#5865f2; color:white; padding:20px 30px; border-radius:8px; text-align:center; cursor:pointer; min-width:150px;">
+                <div style="font-size:2rem;">💬</div>
+                <div style="font-weight:700; margin-top:8px;">Messages</div>
+            </div>
+        </a>
     </div>
 </div>
 
-</body>
-</html>
+<!-- TWO-COL -->
+<div class="two-col">
+    <!-- ANNOUNCEMENTS -->
+    <div>
+        <h2 class="section-heading">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            Club Announcements
+        </h2>
+
+        <button onclick="document.getElementById('create-ann-form').style.display = document.getElementById('create-ann-form').style.display === 'none' ? 'block' : 'none'"
+            style="padding:8px 16px; background:#232D4B; color:white; border:none; border-radius:6px; cursor:pointer; margin-bottom:15px;">
+            + New Announcement
+        </button>
+
+        <div id="create-ann-form" style="display:none; background:#f5f5f5; padding:15px; border-radius:8px; margin-bottom:20px;">
+            <form method="POST" action="{% url 'create_announcement' %}">
+                {% csrf_token %}
+                <input type="text" name="title" placeholder="Title" required
+                    style="width:100%; padding:8px; margin-bottom:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:4px;">
+                <textarea name="body" placeholder="Announcement body..." rows="3" required
+                    style="width:100%; padding:8px; margin-bottom:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:4px;"></textarea>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                    <input type="checkbox" name="pinned" id="pinned">
+                    <label for="pinned">Pin to top</label>
+                </div>
+                <button type="submit"
+                    style="padding:8px 16px; background:#E57200; color:white; border:none; border-radius:4px; cursor:pointer;">
+                    Post Announcement
+                </button>
+            </form>
+        </div>
+
+        <div class="announcements">
+            {% for ann in announcements %}
+            <div class="ann-card {% if ann.pinned %}pinned{% endif %}">
+                <div class="ann-top">
+                    <span class="ann-title">{% if ann.pinned %}📌 {% endif %}{{ ann.title }}</span>
+                    <span class="ann-date">{% if ann.published_at %}{{ ann.published_at|date:"M d" }}{% endif %}</span>
+                </div>
+                <p class="ann-body">{{ ann.body }}</p>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button onclick="toggleEditForm('edit-ann-{{ ann.id }}')"
+                        style="padding:4px 10px; background:#232D4B; color:white; border:none; border-radius:4px; cursor:pointer; font-size:0.8rem;">
+                        Edit
+                    </button>
+                    <form method="POST" action="{% url 'delete_announcement' ann.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" onclick="return confirm('Delete this announcement?')"
+                            style="padding:4px 10px; background:#cc0000; color:white; border:none; border-radius:4px; cursor:pointer; font-size:0.8rem;">
+                            Delete
+                        </button>
+                    </form>
+                    <form method="POST" action="{% url 'pin_announcement' ann.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit"
+                            style="padding:4px 10px; background:#E57200; color:white; border:none; border-radius:4px; cursor:pointer; font-size:0.8rem;">
+                            {% if ann.pinned %}Unpin{% else %}Pin{% endif %}
+                        </button>
+                    </form>
+                </div>
+                <div id="edit-ann-{{ ann.id }}" style="display:none; margin-top:10px; background:#eee; padding:10px; border-radius:6px;">
+                    <form method="POST" action="{% url 'edit_announcement' ann.id %}">
+                        {% csrf_token %}
+                        <input type="text" name="title" value="{{ ann.title }}"
+                            style="width:100%; padding:6px; margin-bottom:6px; box-sizing:border-box; border:1px solid #ccc; border-radius:4px;">
+                        <textarea name="body" rows="3"
+                            style="width:100%; padding:6px; margin-bottom:6px; box-sizing:border-box; border:1px solid #ccc; border-radius:4px;">{{ ann.body }}</textarea>
+                        <button type="submit"
+                            style="padding:6px 12px; background:#232D4B; color:white; border:none; border-radius:4px; cursor:pointer;">
+                            Save
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <p class="no-data">No announcements yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="right-col">
+        <div class="card">
+            <div class="card-header">Club Stats</div>
+            <div class="card-body">
+                <div class="stat-box">
+                    <div class="num">{{ events_registered }}</div>
+                    <div class="label">Total RSVPs</div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Our Partners</div>
+            <div class="card-body">
+                <div class="partners">
+                    <span class="partner-chip">Cville Smash</span>
+                    <span class="partner-chip">Selkirk Sport</span>
+                    <span class="partner-chip">Bodo's Bagels</span>
+                    <span class="partner-chip">UVA Intramural Sports</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleEditForm(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}
