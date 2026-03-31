@@ -8,9 +8,10 @@ from google.auth.transport import requests
 from django.contrib.auth import login, logout
 from django.utils import timezone
 from django.db import models
-from .models import MessageThread, Message, User, Profile, Announcement, Event, EventRSVP
+from .models import MessageThread, Message, User, Profile, Announcement, Event, EventRSVP, UserRole, Role, Location, Season
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
+from datetime import date
 
  # ── Auth ────────────────────────────────────────────────────────────────────
 @csrf_exempt
@@ -163,39 +164,37 @@ def create_thread(request):
         thread = MessageThread.objects.create()
         thread.participants.add(request.user, other_user)
         return redirect('thread_view', thread_id=thread.id)
-"""
+
 def dev_login(request):
     from pickleApp.models import User
     from django.contrib.auth import login
     user = User.objects.get(email='test1@test.com')
     user.backend = 'django.contrib.auth.backends.ModelBackend'
     login(request, user)
-    return redirect('home')"""
+    return redirect('home')
 
 # ── Events ────────────────────────────────────────────────────────────────
 @login_required
 def events(request):
     events = Event.objects.all().order_by('start_time')
+    locations = Location.objects.all()
     event_data = []
     user = request.user if request.user.is_authenticated else None
-
     for event in events:
         rsvp_count = EventRSVP.objects.filter(event=event).count()
+        rsvps = EventRSVP.objects.filter(event=event).select_related('user__profile')
         is_registered = False
         if user is not None:
             is_registered = EventRSVP.objects.filter(event=event, user=user).exists()
-        
-        # Calculate progress bar percentage
         fill_percentage = (rsvp_count / event.capacity * 100) if event.capacity else 0
-        
         event_data.append({
             'event': event,
             'rsvp_count': rsvp_count,
+            'rsvps': rsvps,
             'is_registered': is_registered,
             'fill_percentage': fill_percentage
         })
-
-    return render(request, 'pickleApp/events.html', {'event_data': event_data})
+    return render(request, 'pickleApp/events.html', {'event_data': event_data, 'locations': locations})
 
 @login_required
 def event_signup(request, event_id):
@@ -215,3 +214,92 @@ def execHome(request):
     }
     return render(request, 'pickleApp/execHome.html', context)
 
+#@login_required
+def manage_roles(request):
+    #if not request.user.is_staff:
+        #return redirect('home')
+    
+    users = User.objects.all().prefetch_related('userrole_set__role')
+    roles = Role.objects.all()
+    
+    if request.method == 'POST':
+        user_id = request.POST.get('user_id')
+        role_id = request.POST.get('role_id')
+        action = request.POST.get('action')  # 'add' or 'remove'
+        
+        target_user = get_object_or_404(User, id=user_id)
+        role = get_object_or_404(Role, id=role_id)
+        
+        if action == 'add':
+            UserRole.objects.get_or_create(user=target_user, role=role)
+            if role.name.lower() in ['officer', 'admin', 'administrator']:
+                target_user.is_staff = True
+                target_user.save()
+        elif action == 'remove':
+            UserRole.objects.filter(user=target_user, role=role).delete()
+        
+        return redirect('manage_roles')
+    
+    return render(request, 'pickleApp/adminDash.html', {
+        'users': users,
+        'roles': roles,
+    })
+
+@login_required
+def create_event(request):
+    if not request.user.is_staff:
+        return redirect('events')
+    if request.method == 'POST':
+        from django.utils.dateparse import parse_datetime
+        from datetime import date
+        
+        location_id = request.POST.get('location_id')
+        location = Location.objects.get(id=location_id) if location_id else None
+        
+        season = Season.objects.filter(is_active=True).first()
+        if not season:
+            season = Season.objects.create(
+                name='Default Season',
+                start_date=date.today(),
+                end_date=date(date.today().year, 12, 31),
+                is_active=True
+            )
+        
+        Event.objects.create(
+            title=request.POST.get('title'),
+            description=request.POST.get('description', ''),
+            event_type=request.POST.get('event_type'),
+            start_time=parse_datetime(request.POST.get('start_time')),
+            end_time=parse_datetime(request.POST.get('end_time')),
+            capacity=request.POST.get('capacity') or None,
+            location=location,
+            season=season,
+            created_by=request.user,
+        )
+    return redirect('events')
+
+@login_required
+def edit_event(request, event_id):
+    if not request.user.is_staff:
+        return redirect('events')
+    event = get_object_or_404(Event, id=event_id)
+    if request.method == 'POST':
+        from django.utils.dateparse import parse_datetime
+        location_id = request.POST.get('location_id')
+        event.title = request.POST.get('title')
+        event.description = request.POST.get('description', '')
+        event.event_type = request.POST.get('event_type')
+        event.start_time = parse_datetime(request.POST.get('start_time'))
+        event.end_time = parse_datetime(request.POST.get('end_time'))
+        event.capacity = request.POST.get('capacity') or None
+        event.location = Location.objects.get(id=location_id) if location_id else None
+        event.save()
+    return redirect('events')
+
+@login_required
+def delete_event(request, event_id):
+    if not request.user.is_staff:
+        return redirect('events')
+    if request.method == 'POST':
+        get_object_or_404(Event, id=event_id).delete()
+    return redirect('events')
