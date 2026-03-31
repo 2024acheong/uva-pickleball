@@ -237,6 +237,10 @@ def manage_roles(request):
                 target_user.save()
         elif action == 'remove':
             UserRole.objects.filter(user=target_user, role=role).delete()
+            # If removing an officer role, revoke is_staff
+            if role.name.lower() in ['officer', 'admin', 'administrator']:
+                target_user.is_staff = False
+                target_user.save()
         
         return redirect('manage_roles')
     
