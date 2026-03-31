@@ -17,6 +17,9 @@
 </head>
 <body>
 <div id="sidebar">
+    <a href="{% url 'home' %}">
+        <button class="messages-btn">Home</button>
+    </a>
     <button id="new-convo-btn" onclick="document.getElementById('new-convo-modal').style.display='flex'"
     style="width:100%; padding:8px; margin-bottom:10px; background:#5865f2; color:white; border:none; border-radius:4px; cursor:pointer;">
     + New Conversation
