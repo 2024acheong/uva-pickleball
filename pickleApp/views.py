@@ -360,3 +360,8 @@ def pin_announcement(request, announcement_id):
         ann.pinned = not ann.pinned
         ann.save()
     return redirect('home')
+
+
+# Join the club view
+def join_club(request):
+    return render(request, 'pickleApp/join_club.html')

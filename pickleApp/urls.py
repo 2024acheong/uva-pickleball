@@ -32,4 +32,5 @@ urlpatterns = [
     path('announcements/edit/<uuid:announcement_id>/', views.edit_announcement, name='edit_announcement'),
     path('announcements/delete/<uuid:announcement_id>/', views.delete_announcement, name='delete_announcement'),
     path('announcements/pin/<uuid:announcement_id>/', views.pin_announcement, name='pin_announcement'),
+    path('join_club/', views.join_club, name='join_club'),
 ]
