@@ -12,6 +12,9 @@ from .models import MessageThread, Message, User, Profile, Announcement, Event, 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from datetime import date
+from PIL import Image
+from io import BytesIO
+from django.core.files.base import ContentFile
 
  # ── Auth ────────────────────────────────────────────────────────────────────
 @csrf_exempt
@@ -84,8 +87,34 @@ def home(request):
 def profile(request):
     prof = get_object_or_404(Profile, user=request.user)
     if request.method == 'POST' and request.FILES.get('profile_picture'):
-        prof.profile_picture = request.FILES['profile_picture']
-        prof.save()
+        git
+        add.
+        uploaded_img = request.FILES['profile_picture']
+        img = Image.open(uploaded_img)
+
+        width, height = img.size
+        min_side = min(width, height)
+
+        left = (width - min_side) / 2
+        top = (height - min_side) / 2
+        right = (width + min_side) / 2
+        bottom = (height + min_side) / 2
+
+        img = img.crop((left, top, right, bottom))
+        img = img.resize((300, 300), Image.LANCZOS)
+
+        temp_thumb = BytesIO()
+        img.save(temp_thumb, format="JPEG", quality=90)
+        temp_thumb.seek(0)
+
+        if prof.profile_picture:
+            prof.profile_picture.delete(save=False)
+
+        prof.profile_picture.save(
+            f"user_{request.user.id}.jpg",
+            ContentFile(temp_thumb.read()),
+            save=True
+        )
         return redirect('profile')
 
     if prof.profile_picture:
