@@ -75,16 +75,14 @@ def home(request):
     announcements = Announcement.objects.order_by('-pinned', '-published_at')[:10]
     events_registered = EventRSVP.objects.filter(user=request.user).count() if request.user.is_authenticated else 0
 
-    # --- FIX: Prioritize S3 over Google Session ---
     picture_url = 'https://via.placeholder.com/80'
     if request.user.is_authenticated:
         try:
             prof = Profile.objects.get(user=request.user)
             if prof.profile_picture:
-                # If there's an S3 upload, use it!
                 picture_url = prof.profile_picture.url
             else:
-                # If not, use the Gmail one
+                # Make sure the last argument here matches your variable name 'picture_url'
                 picture_url = request.session.get('user_data', {}).get('picture', picture_url)
         except Profile.DoesNotExist:
             pass
@@ -301,8 +299,22 @@ def event_signup(request, event_id):
 
 def execHome(request):
     announcements = Announcement.objects.order_by('-published_at')[:5]
+
+    # --- ADD THIS: Picture Logic ---
+    picture_url = 'https://via.placeholder.com/80'
+    try:
+        prof = Profile.objects.get(user=request.user)
+        if prof.profile_picture:
+            picture_url = prof.profile_picture.url
+        else:
+            picture_url = request.session.get('user_data', {}).get('picture', picture_url)
+    except Profile.DoesNotExist:
+        pass
+
     context = {
-        'announcements':     announcements,
+        'announcements': announcements,
+        'picture': picture_url,  # This sends the photo to the navbar
+        'events_registered': EventRSVP.objects.filter(user=request.user).count(),
     }
     return render(request, 'pickleApp/execHome.html', context)
 
