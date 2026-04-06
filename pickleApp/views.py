@@ -99,7 +99,7 @@ def messaging_home(request):
     threads = request.user.threads.all().order_by('-updated_at')
     selected_thread = threads.first() if threads.exists() else None
     messages = selected_thread.messages.all() if selected_thread else []
-    return render(request, 'pickleApp/messages3.html', {
+    return render(request, 'pickleApp/messages.html', {
         'threads':         threads,
         'selected_thread': selected_thread,
         'messages':        messages,
@@ -110,7 +110,7 @@ def messaging_home(request):
 def thread_view(request, thread_id):
     thread  = get_object_or_404(MessageThread, id=thread_id, participants=request.user)
     threads = request.user.threads.all().order_by('-updated_at')
-    return render(request, 'pickleApp/messages3.html', {
+    return render(request, 'pickleApp/messages.html', {
         'threads':         threads,
         'selected_thread': thread,
         'messages':        thread.messages.all(),
