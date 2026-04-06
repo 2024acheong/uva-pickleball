@@ -397,10 +397,10 @@
     <a class="btn-join" href="/join_club/">Join the Club</a>
 
     <a class="nav-avatar" href="{% url 'profile' %}">
-      <img src="{{ request.session.user_data.picture }}"
-           alt="avatar"
-           referrerpolicy="no-referrer"/>
-      <span>{{ request.session.user_data.given_name }}</span>
+  <img src="{{ picture }}"
+       alt="avatar"
+       referrerpolicy="no-referrer"/>
+  <span>{{ request.user.profile.first_name }}</span>
     </a>
   </nav>
 

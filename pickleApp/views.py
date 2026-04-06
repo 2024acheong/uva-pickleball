@@ -75,14 +75,16 @@ def home(request):
     announcements = Announcement.objects.order_by('-pinned', '-published_at')[:10]
     events_registered = EventRSVP.objects.filter(user=request.user).count() if request.user.is_authenticated else 0
 
-    # --- ADD THIS: Logic to find the right profile picture ---
-    picture_url = 'https://via.placeholder.com/80'  # Default fallback
+    # --- FIX: Prioritize S3 over Google Session ---
+    picture_url = 'https://via.placeholder.com/80'
     if request.user.is_authenticated:
         try:
             prof = Profile.objects.get(user=request.user)
             if prof.profile_picture:
+                # If there's an S3 upload, use it!
                 picture_url = prof.profile_picture.url
             else:
+                # If not, use the Gmail one
                 picture_url = request.session.get('user_data', {}).get('picture', picture_url)
         except Profile.DoesNotExist:
             pass
@@ -90,7 +92,7 @@ def home(request):
     context = {
         'announcements': announcements,
         'events_registered': events_registered,
-        'picture': picture_url,  # Pass the picture to the template
+        'picture': picture_url,
     }
 
     if request.user.is_staff:
