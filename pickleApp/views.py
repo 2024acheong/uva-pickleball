@@ -83,14 +83,24 @@ def home(request):
 @login_required
 def profile(request):
     prof = get_object_or_404(Profile, user=request.user)
+    if request.method == 'POST' and request.FILES.get('profile_picture'):
+        prof.profile_picture = request.FILES['profile_picture']
+        prof.save()
+        return redirect('profile')
+
+    if prof.profile_picture:
+        picture_url = prof.profile_picture.url
+    else:
+        picture_url = request.session.get('user_data', {}).get('picture', 'https://via.placeholder.com/80')
+
     context = {
-        'profile':           prof,
-        'email':             request.user.email,
-        'role':              'Officer' if request.user.is_staff else 'Member',
+        'profile': prof,
+        'email': request.user.email,
+        'role': 'Officer' if request.user.is_staff else 'Member',
         'events_registered': EventRSVP.objects.filter(user=request.user).count(),
-        'events_attended':   EventRSVP.objects.filter(user=request.user, status='attended').count(),
-        'picture':           request.session.get('user_data', {}).get('picture', ''),
-        'email_verified':    request.session.get('user_data', {}).get('email_verified', False),
+        'events_attended': EventRSVP.objects.filter(user=request.user, status='attended').count(),
+        'picture': picture_url,
+        'email_verified': request.session.get('user_data', {}).get('email_verified', False),
     }
     return render(request, 'pickleApp/profile.html', context)
 

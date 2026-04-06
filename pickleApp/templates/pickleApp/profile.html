@@ -228,37 +228,47 @@
 
   <div class="page">
 
-    <div class="profile-header">
-      <img class="avatar"
-           src="{{ request.session.user_data.picture }}"
-           alt="Profile picture"
-           referrerpolicy="no-referrer"/>
-      <div class="profile-name">
-        <h1>{{ request.session.user_data.given_name }} <span>{{ request.session.user_data.family_name }}</span></h1>
-        <p>{{ request.session.user_data.email }}</p>
-        {% if request.session.user_data.email_verified %}
-          <div class="verified-badge">✓ Verified</div>
-        {% endif %}
+  <div class="profile-header">
+    <img class="avatar"
+         src="{{ picture }}"
+         alt="Profile picture"
+         referrerpolicy="no-referrer"/>
+
+    <div class="profile-name">
+      <h1>{{ profile.first_name }} <span>{{ profile.last_name }}</span></h1>
+      <p>{{ email }}</p>
+
+      <form action="{% url 'profile' %}" method="POST" enctype="multipart/form-data" style="margin-top: 0.8rem;">
+        {% csrf_token %}
+        <label style="font-size: .8rem; color: var(--orange); cursor: pointer; font-weight: 700; text-decoration: underline;">
+          + Change Photo
+          <input type="file" name="profile_picture" accept="image/*" onchange="this.form.submit()" style="display: none;">
+        </label>
+      </form>
+
+      {% if email_verified %}
+        <div class="verified-badge">✓ Verified</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-label">Account</div>
+      <div class="info-row">
+        <span class="key">First name</span>
+        <span class="val">{{ profile.first_name }}</span>
+      </div>
+      <div class="info-row">
+        <span class="key">Last name</span>
+        <span class="val">{{ profile.last_name }}</span>
+      </div>
+      <div class="info-row">
+        <span class="key">Sign-in</span>
+        <span class="val">Google</span>
       </div>
     </div>
-
-    <div class="grid">
-
-      <div class="card">
-        <div class="card-label">Account</div>
-        <div class="info-row">
-          <span class="key">First name</span>
-          <span class="val">{{ request.session.user_data.given_name }}</span>
-        </div>
-        <div class="info-row">
-          <span class="key">Last name</span>
-          <span class="val">{{ request.session.user_data.family_name }}</span>
-        </div>
-        <div class="info-row">
-          <span class="key">Sign-in</span>
-          <span class="val">Google</span>
-        </div>
-      </div>
 
       <div class="card">
         <div class="card-label">Membership</div>
