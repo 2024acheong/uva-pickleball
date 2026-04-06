@@ -391,3 +391,14 @@ def pin_announcement(request, announcement_id):
         ann.pinned = not ann.pinned
         ann.save()
     return redirect('home')
+
+
+# ── Join Club ────────────────────────────────────────────────────────────────
+def join_club(request):
+    submitted_email = ''
+    if request.method == 'POST':
+        submitted_email = request.POST.get('email', '').strip()
+
+    return render(request, 'pickleApp/join_club.html', {
+        'submitted_email': submitted_email,
+    })

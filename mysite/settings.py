@@ -18,7 +18,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # 2. Load .env (Only works locally; Heroku ignores this silently)
-load_dotenv(BASE_DIR / 'core' / '.env')
+load_dotenv(BASE_DIR / 'mysite' / '.env')
 
 # 3. Define DEBUG first (Reading from Heroku Config or defaulting to True for local)
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
