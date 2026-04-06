@@ -15,6 +15,7 @@ from datetime import date
 
  # ── Auth ────────────────────────────────────────────────────────────────────
 @csrf_exempt
+
 def sign_in(request):
     # return render(request, 'pickleApp/sign_in.html')
     return render(request, 'pickleApp/sign_in.html', {
