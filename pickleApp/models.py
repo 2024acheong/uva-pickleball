@@ -46,6 +46,7 @@ class Profile(models.Model):
     phone = models.CharField(max_length=20, null=True, blank=True)
     grad_year = models.IntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
 
 class Role(models.Model):
     id = models.AutoField(primary_key=True)

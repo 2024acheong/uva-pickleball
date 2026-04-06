@@ -12,9 +12,13 @@ from .models import MessageThread, Message, User, Profile, Announcement, Event, 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from datetime import date
+from PIL import Image
+from io import BytesIO
+from django.core.files.base import ContentFile
 
  # ── Auth ────────────────────────────────────────────────────────────────────
 @csrf_exempt
+
 def sign_in(request):
     # return render(request, 'pickleApp/sign_in.html')
     return render(request, 'pickleApp/sign_in.html', {
@@ -82,14 +86,55 @@ def home(request):
 @login_required
 def profile(request):
     prof = get_object_or_404(Profile, user=request.user)
+    if request.method == 'POST' and request.FILES.get('profile_picture'):
+
+        try:
+            uploaded_img = request.FILES['profile_picture']
+            img = Image.open(uploaded_img)
+
+            width, height = img.size
+            min_side = min(width, height)
+            left = (width - min_side) / 2
+            top = (height - min_side) / 2
+            right = (width + min_side) / 2
+            bottom = (height + min_side) / 2
+
+            img = img.crop((left, top, right, bottom))
+            img = img.resize((300, 300), Image.Resampling.LANCZOS)
+
+            if img.mode in ("RGBA", "P"):
+                img = img.convert("RGB")
+
+            temp_thumb = BytesIO()
+            img.save(temp_thumb, format="JPEG", quality=90)
+
+            temp_thumb = BytesIO()
+            img.save(temp_thumb, format="JPEG", quality=90)
+            temp_thumb.seek(0)
+
+            if prof.profile_picture:
+                prof.profile_picture.delete(save=False)
+
+            prof.profile_picture.save(
+                f"user_{request.user.id}.jpg",
+                ContentFile(temp_thumb.read()),
+                save=True
+            )
+            return redirect('profile')
+
+    if prof.profile_picture:
+        picture_url = prof.profile_picture.url
+    else:
+        picture_url = request.session.get('user_data', {}).get('picture', 'https://via.placeholder.com/80')
+
     context = {
-        'profile':           prof,
-        'email':             request.user.email,
-        'role':              'Officer' if request.user.is_staff else 'Member',
+        'profile': prof,
+        'email': request.user.email,
+        'role': 'Officer' if request.user.is_staff else 'Member',
         'events_registered': EventRSVP.objects.filter(user=request.user).count(),
-        'events_attended':   EventRSVP.objects.filter(user=request.user, status='attended').count(),
-        'picture':           request.session.get('user_data', {}).get('picture', ''),
-        'email_verified':    request.session.get('user_data', {}).get('email_verified', False),
+        'events_attended': EventRSVP.objects.filter(user=request.user, status='attended').count(),
+        'picture': picture_url,
+        'email_verified': request.session.get('user_data', {}).get('email_verified', False),
     }
     return render(request, 'pickleApp/profile.html', context)
 
