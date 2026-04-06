@@ -18,7 +18,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # 2. Load .env (Only works locally; Heroku ignores this silently)
-load_dotenv(BASE_DIR / 'mysite' / '.env')
+load_dotenv(BASE_DIR / 'core' / '.env')
 
 # 3. Define DEBUG first (Reading from Heroku Config or defaulting to True for local)
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
@@ -185,3 +185,5 @@ if 'AWS_STORAGE_BUCKET_NAME' in os.environ:
     # Media files (User uploads/Pickleball images)
     DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
     MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/media/'
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_QUERYSTRING_AUTH = False

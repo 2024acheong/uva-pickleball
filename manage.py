@@ -2,11 +2,15 @@
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
+from pathlib import Path
 from dotenv import load_dotenv
 
-
 def main():
-    load_dotenv()
+    BASE_DIR = Path(__file__).resolve().parent
+    env_path = BASE_DIR / 'core' / '.env'
+
+    load_dotenv(dotenv_path=env_path, override=True)
+
     """Run administrative tasks."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'mysite.settings')
     try:
@@ -18,7 +22,6 @@ def main():
             "forget to activate a virtual environment?"
         ) from exc
     execute_from_command_line(sys.argv)
-
 
 if __name__ == '__main__':
     main()
