@@ -128,11 +128,15 @@ def profile(request):
                 ContentFile(temp_thumb.read()),
                 save=True
             )
+            prof.save()
+
             return redirect('profile')
 
         except Exception as e:
             print(f"Error processing image: {e}")
             return redirect('profile')
+
+    prof.refresh_from_db()
 
     if prof.profile_picture:
         picture_url = prof.profile_picture.url
