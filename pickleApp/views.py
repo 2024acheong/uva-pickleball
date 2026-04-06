@@ -74,10 +74,28 @@ def sign_out(request):
 def home(request):
     announcements = Announcement.objects.order_by('-pinned', '-published_at')[:10]
     events_registered = EventRSVP.objects.filter(user=request.user).count() if request.user.is_authenticated else 0
+
+    # --- Logic to find the right profile picture ---
+    picture_url = 'https://via.placeholder.com/80'  # Default fallback
+
+    if request.user.is_authenticated:
+        try:
+            prof = Profile.objects.get(user=request.user)
+            if prof.profile_picture:
+                # Use the S3 upload if it exists
+                picture_url = prof.profile_picture.url
+            else:
+                # Fallback to Google image from session
+                picture_url = request.session.get('user_data', {}).get('picture', picture_url)
+        except Profile.DoesNotExist:
+            pass
+
     context = {
         'announcements': announcements,
         'events_registered': events_registered,
+        'picture': picture_url,  # Now the home page knows which image to show!
     }
+
     if request.user.is_staff:
         return render(request, 'pickleApp/execHome.html', context)
     return render(request, 'pickleApp/home.html', context)
