@@ -1,0 +1,173 @@
+{% extends 'pickleApp/base.html' %}
+{% block title %}Events | UVA Pickleball{% endblock %}
+{% block content %}
+<header>
+    <h1 style="font-size: 2.5rem; font-weight: 900; color: var(--navy);">Club Events</h1>
+    <p style="color: var(--muted); margin-bottom: 2rem;">Sign up for practices, tournaments, and socials.</p>
+</header>
+
+{% if request.user.is_staff %}
+<button onclick="document.getElementById('create-event-form').style.display = document.getElementById('create-event-form').style.display === 'none' ? 'block' : 'none'"
+    style="padding:10px 20px; background:#232D4B; color:white; border:none; border-radius:6px; cursor:pointer; margin-bottom:20px;">
+    + Create New Event
+</button>
+
+<div id="create-event-form" style="display:none; background:#f5f5f5; padding:20px; border-radius:8px; margin-bottom:30px;">
+    <h3>Create Event</h3>
+    <form method="POST" action="{% url 'create_event' %}">
+        {% csrf_token %}
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+                <label>Title</label>
+                <input type="text" name="title" required style="width:100%; padding:8px; box-sizing:border-box;">
+            </div>
+            <div>
+                <label>Event Type</label>
+                <select name="event_type" style="width:100%; padding:8px;">
+                    <option value="Practice">Practice</option>
+                    <option value="Tournament">Tournament</option>
+                    <option value="Social">Social</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div>
+                <label>Start Time</label>
+                <input type="datetime-local" name="start_time" required style="width:100%; padding:8px; box-sizing:border-box;">
+            </div>
+            <div>
+                <label>End Time</label>
+                <input type="datetime-local" name="end_time" required style="width:100%; padding:8px; box-sizing:border-box;">
+            </div>
+            <div>
+                <label>Capacity</label>
+                <input type="number" name="capacity" style="width:100%; padding:8px; box-sizing:border-box;">
+            </div>
+            <div>
+                <label>Location</label>
+                <select name="location_id" style="width:100%; padding:8px;">
+                    <option value="">TBA</option>
+                    {% for location in locations %}
+                    <option value="{{ location.id }}">{{ location.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>Description</label>
+            <textarea name="description" rows="3" style="width:100%; padding:8px; box-sizing:border-box;"></textarea>
+        </div>
+        <button type="submit" style="margin-top:10px; padding:10px 20px; background:#E57200; color:white; border:none; border-radius:6px; cursor:pointer;">
+            Create Event
+        </button>
+    </form>
+</div>
+{% endif %}
+
+<div class="event-grid">
+    {% for item in event_data %}
+    <div class="card {% if item.is_registered %}card-registered{% else %}card-unregistered{% endif %}">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--navy);">{{ item.event.title }}</h3>
+            <span class="badge {{ item.event.event_type|slugify }}">{{ item.event.event_type }}</span>
+        </div>
+        <div style="font-size: 0.9rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.5rem;">
+            <div>📅 {{ item.event.start_time|date:"D, M d" }}</div>
+            <div>⏰ {{ item.event.start_time|date:"g:i A" }} - {{ item.event.end_time|date:"g:i A" }}</div>
+            <div>📍 {{ item.event.location.name|default:"TBA" }}</div>
+        </div>
+        <div style="margin-top: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700;">
+                <span>Capacity</span>
+                <span>{{ item.rsvp_count }} / {{ item.event.capacity }}</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: {{ item.fill_percentage|default_if_none:'0' }}%;"></div>
+            </div>
+        </div>
+
+        {% if item.is_registered %}
+        <button class="btn-join" style="width: 100%; margin-top: 1rem; cursor: default;">✓ Registered</button>
+        {% elif request.user.is_authenticated %}
+        <form action="{% url 'event_signup' item.event.id %}" method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn-dark" style="margin-top: 1rem;">Sign Up</button>
+        </form>
+        {% else %}
+        <a href="{% url 'sign_in' %}" class="btn-dark" style="display: inline-block; margin-top: 1rem; text-align: center; width: 100%;">Log In to Sign Up</a>
+        {% endif %}
+
+        {% if request.user.is_staff %}
+        <div style="display:flex; gap:8px; margin-top:10px;">
+            <button onclick="toggleEditForm('edit-{{ item.event.id }}')"
+                style="flex:1; padding:6px; background:#232D4B; color:white; border:none; border-radius:4px; cursor:pointer;">
+                Edit
+            </button>
+            <form method="POST" action="{% url 'delete_event' item.event.id %}" style="flex:1;">
+                {% csrf_token %}
+                <button type="submit" onclick="return confirm('Delete this event?')"
+                    style="width:100%; padding:6px; background:#cc0000; color:white; border:none; border-radius:4px; cursor:pointer;">
+                    Delete
+                </button>
+            </form>
+            <button onclick="toggleEditForm('signups-{{ item.event.id }}')"
+                style="flex:1; padding:6px; background:#E57200; color:white; border:none; border-radius:4px; cursor:pointer;">
+                Signups
+            </button>
+        </div>
+
+        <!-- Edit Form -->
+        <div id="edit-{{ item.event.id }}" style="display:none; margin-top:10px; background:#f5f5f5; padding:10px; border-radius:6px;">
+            <form method="POST" action="{% url 'edit_event' item.event.id %}">
+                {% csrf_token %}
+                <input type="text" name="title" value="{{ item.event.title }}" style="width:100%; padding:6px; margin-bottom:6px; box-sizing:border-box;">
+                <select name="event_type" style="width:100%; padding:6px; margin-bottom:6px;">
+                    <option value="Practice" {% if item.event.event_type == 'Practice' %}selected{% endif %}>Practice</option>
+                    <option value="Tournament" {% if item.event.event_type == 'Tournament' %}selected{% endif %}>Tournament</option>
+                    <option value="Social" {% if item.event.event_type == 'Social' %}selected{% endif %}>Social</option>
+                    <option value="Other" {% if item.event.event_type == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+                <input type="datetime-local" name="start_time" value="{{ item.event.start_time|date:'Y-m-d\TH:i' }}" style="width:100%; padding:6px; margin-bottom:6px; box-sizing:border-box;">
+                <input type="datetime-local" name="end_time" value="{{ item.event.end_time|date:'Y-m-d\TH:i' }}" style="width:100%; padding:6px; margin-bottom:6px; box-sizing:border-box;">
+                <input type="number" name="capacity" value="{{ item.event.capacity }}" placeholder="Capacity" style="width:100%; padding:6px; margin-bottom:6px; box-sizing:border-box;">
+                <select name="location_id" style="width:100%; padding:6px; margin-bottom:6px;">
+                    <option value="">TBA</option>
+                    {% for location in locations %}
+                    <option value="{{ location.id }}" {% if item.event.location.id == location.id %}selected{% endif %}>{{ location.name }}</option>
+                    {% endfor %}
+                </select>
+                <textarea name="description" rows="2" style="width:100%; padding:6px; margin-bottom:6px; box-sizing:border-box;">{{ item.event.description }}</textarea>
+                <button type="submit" style="width:100%; padding:6px; background:#232D4B; color:white; border:none; border-radius:4px; cursor:pointer;">Save</button>
+            </form>
+        </div>
+
+        <!-- Signups List -->
+        <div id="signups-{{ item.event.id }}" style="display:none; margin-top:10px; background:#f5f5f5; padding:10px; border-radius:6px;">
+            <strong>Signups ({{ item.rsvp_count }}):</strong>
+            <ul style="margin:8px 0 0 0; padding-left:20px;">
+                {% for rsvp in item.rsvps %}
+                <li>
+                    {% if rsvp.user.profile %}
+                        {{ rsvp.user.profile.first_name }} {{ rsvp.user.profile.last_name }}
+                    {% else %}
+                        {{ rsvp.user.email }}
+                    {% endif %}
+                </li>
+                {% empty %}
+                <li>No signups yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p>No upcoming events.</p>
+    {% endfor %}
+</div>
+
+<script>
+function toggleEditForm(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

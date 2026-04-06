@@ -1,0 +1,545 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Messages – UVA Pickleball</title>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #1a1f3c;
+      --orange: #E8490F;
+      --lime:   #D4F13A;
+      --white:  #ffffff;
+      --bg:     #f7f7f5;
+      --card:   #ffffff;
+      --border: #e4e4e7;
+      --muted:  #71717a;
+      --text:   #18181b;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Figtree', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── NAV (copied from base.html) ── */
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      height: 68px;
+      display: flex;
+      align-items: center;
+      padding: 0 2rem;
+      gap: 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-shrink: 0;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: .65rem;
+      text-decoration: none; margin-right: auto;
+    }
+    .nav-logo-icon {
+      width: 40px; height: 40px;
+      background: var(--navy); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: .95rem; color: var(--lime);
+    }
+    .nav-logo-text { font-size: 1.1rem; font-weight: 800; color: var(--navy); }
+    .nav-logo-text span { color: var(--orange); }
+    .nav-links { display: flex; align-items: center; gap: .25rem; }
+    .nav-links a {
+      display: flex; align-items: center; gap: .4rem;
+      color: var(--muted); text-decoration: none;
+      font-size: .88rem; font-weight: 600;
+      padding: .45rem .85rem; border-radius: 8px;
+      transition: color .15s, background .15s;
+    }
+    .nav-links a:hover { color: var(--text); background: #f4f4f5; }
+    .nav-links a.active { color: var(--orange); }
+    .nav-links a svg { width: 16px; height: 16px; }
+    .btn-join {
+      background: var(--lime); color: var(--navy);
+      font-family: 'Figtree', sans-serif; font-weight: 800; font-size: .88rem;
+      padding: .5rem 1.25rem; border-radius: 999px;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: opacity .15s; white-space: nowrap;
+    }
+    .btn-join:hover { opacity: .88; }
+    .nav-avatar {
+      display: flex; align-items: center; gap: .5rem;
+      text-decoration: none; background: #f4f4f5;
+      border-radius: 999px; padding: .28rem .85rem .28rem .3rem;
+      border: 1px solid var(--border); transition: background .15s;
+    }
+    .nav-avatar:hover { background: var(--border); }
+    .nav-avatar img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+    .nav-avatar span { font-size: .83rem; font-weight: 700; color: var(--navy); }
+    @media (max-width: 900px) { .nav-links { display: none; } }
+
+    /* ── CHAT LAYOUT ── */
+    .chat-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      height: calc(100vh - 68px);
+    }
+
+    /* ── SIDEBAR ── */
+    .chat-sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-header {
+      padding: 1.1rem 1rem .85rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .sidebar-header h2 {
+      font-size: 1rem; font-weight: 800;
+      color: var(--navy); margin-bottom: .75rem;
+    }
+    .btn-new {
+      display: flex; align-items: center; justify-content: center; gap: .4rem;
+      width: 100%; background: var(--orange); color: #fff;
+      font-family: 'Figtree', sans-serif; font-weight: 700; font-size: .85rem;
+      padding: .6rem 1rem; border-radius: 8px; border: none;
+      cursor: pointer; transition: opacity .15s;
+    }
+    .btn-new:hover { opacity: .88; }
+    .btn-new svg { width: 15px; height: 15px; }
+
+    .thread-list { flex: 1; overflow-y: auto; padding: .5rem; }
+
+    .thread-item {
+      display: block; text-decoration: none;
+      padding: .75rem .9rem; border-radius: 10px;
+      margin-bottom: .2rem; transition: background .15s;
+    }
+    .thread-item:hover { background: #f4f4f5; }
+    .thread-item.active { background: #fff5f2; }
+    .thread-name {
+      font-size: .88rem; font-weight: 700; color: var(--navy);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .thread-item.active .thread-name { color: var(--orange); }
+    .thread-preview {
+      font-size: .76rem; color: var(--muted); margin-top: .15rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .no-threads {
+      text-align: center; color: var(--muted);
+      font-size: .85rem; padding: 2rem 1rem; line-height: 1.6;
+    }
+
+    /* ── MAIN CHAT ── */
+    .chat-main {
+      flex: 1; display: flex; flex-direction: column;
+      min-width: 0; background: var(--bg); overflow: hidden;
+    }
+
+    /* Header */
+    .chat-header {
+      background: var(--white); border-bottom: 1px solid var(--border);
+      padding: .85rem 1.5rem; display: flex; align-items: center;
+      gap: .75rem; flex-shrink: 0;
+    }
+    .chat-header-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--navy); color: var(--lime);
+      font-size: .8rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .chat-header-name { font-size: .95rem; font-weight: 800; color: var(--navy); }
+
+    /* Empty state */
+    .chat-empty {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: .75rem; color: var(--muted);
+    }
+    .chat-empty svg { width: 44px; height: 44px; opacity: .25; }
+    .chat-empty p { font-size: .9rem; font-weight: 600; }
+
+    /* Messages area */
+    .chat-messages {
+      flex: 1; overflow-y: auto;
+      padding: 1.25rem 1.5rem;
+      display: flex; flex-direction: column; gap: .4rem;
+    }
+
+    /* Bubbles */
+    .msg-row { display: flex; align-items: flex-end; gap: .45rem; }
+    .msg-row.me { flex-direction: row-reverse; }
+
+    .msg-avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #e4e4e7; color: var(--navy);
+      font-size: .65rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .msg-row.me .msg-avatar { background: var(--navy); color: var(--lime); }
+
+    .msg-bubble {
+      max-width: 62%; padding: .55rem .9rem;
+      border-radius: 16px; font-size: .88rem;
+      line-height: 1.5; word-break: break-word;
+    }
+    .msg-row:not(.me) .msg-bubble {
+      background: var(--white); color: var(--text);
+      border: 1px solid var(--border); border-bottom-left-radius: 4px;
+    }
+    .msg-row.me .msg-bubble {
+      background: var(--navy); color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-no-content {
+      text-align: center; color: var(--muted);
+      font-size: .85rem; margin-top: 2rem;
+    }
+
+    /* Input bar */
+    .chat-input-bar {
+      background: var(--white); border-top: 1px solid var(--border);
+      padding: .85rem 1.5rem; display: flex;
+      align-items: center; gap: .75rem; flex-shrink: 0;
+    }
+    .chat-input {
+      flex: 1; background: #f4f4f5;
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: .6rem 1.1rem; font-family: 'Figtree', sans-serif;
+      font-size: .9rem; color: var(--text); outline: none;
+      transition: border-color .15s, background .15s;
+    }
+    .chat-input:focus { border-color: var(--navy); background: var(--white); }
+    .chat-input::placeholder { color: var(--muted); }
+    .btn-send {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--orange); color: #fff; border: none;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: opacity .15s, transform .1s;
+    }
+    .btn-send:hover { opacity: .88; transform: scale(1.05); }
+    .btn-send svg { width: 16px; height: 16px; }
+
+    /* ── MODAL ── */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.4); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--white); border-radius: 20px;
+      padding: 1.5rem; width: 340px;
+      box-shadow: 0 16px 48px rgba(0,0,0,.18);
+    }
+    .modal h3 { font-size: 1rem; font-weight: 800; color: var(--navy); margin-bottom: 1rem; }
+    .modal-search {
+      width: 100%; background: #f4f4f5;
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: .6rem .9rem; font-family: 'Figtree', sans-serif;
+      font-size: .88rem; color: var(--text); outline: none;
+      margin-bottom: .75rem; transition: border-color .15s;
+    }
+    .modal-search:focus { border-color: var(--navy); background: var(--white); }
+    .modal-results { max-height: 220px; overflow-y: auto; margin-bottom: .75rem; }
+    .result-item {
+      padding: .65rem .85rem; border-radius: 8px; cursor: pointer;
+      font-size: .88rem; font-weight: 600; color: var(--navy);
+      transition: background .12s, color .12s;
+    }
+    .result-item:hover { background: #fff5f2; color: var(--orange); }
+    .modal-no-results { color: var(--muted); font-size: .82rem; padding: .5rem .85rem; }
+    .btn-cancel {
+      width: 100%; padding: .6rem; background: #f4f4f5;
+      color: var(--muted); border: none; border-radius: 8px;
+      font-family: 'Figtree', sans-serif; font-size: .85rem;
+      font-weight: 600; cursor: pointer; transition: background .15s;
+    }
+    .btn-cancel:hover { background: var(--border); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="{% url 'home' %}">
+      <div class="nav-logo-icon">V</div>
+      <div class="nav-logo-text">UVA <span>Pickleball</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="{% url 'home' %}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Home
+      </a>
+      <a href="/events/">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        Events
+      </a>
+      <a href="/merch/">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" x2="21" y1="6" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Merch
+      </a>
+      <a href="https://cvillesmash.com/" target="_blank" rel="noopener noreferrer">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-2"/><rect width="12" height="4" x="6" y="18" rx="1"/><path d="M6 9a6 6 0 0 0 12 0"/></svg>
+        Cville Smash
+      </a>
+      <a href="/messages/" class="active">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Messages
+      </a>
+    </div>
+    <a class="btn-join" href="/sign-in/">Join the Club</a>
+    <a class="nav-avatar" href="{% url 'profile' %}">
+      <img src="{{ request.session.user_data.picture }}" alt="avatar" referrerpolicy="no-referrer"/>
+      <span>{{ request.session.user_data.given_name }}</span>
+    </a>
+  </nav>
+
+  <!-- CHAT LAYOUT -->
+  <div class="chat-layout">
+
+    <!-- SIDEBAR -->
+    <div class="chat-sidebar">
+      <div class="sidebar-header">
+        <h2>Messages</h2>
+        <button class="btn-new" onclick="openModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          New Conversation
+        </button>
+      </div>
+
+      <div class="thread-list">
+        {% for thread in threads %}
+          <a class="thread-item {% if selected_thread and thread.id == selected_thread.id %}active{% endif %}"
+             href="{% url 'thread_view' thread.id %}">
+            <div class="thread-name">
+              {% for p in thread.participants.all %}
+                {% if p != request.user %}{{ p.profile.first_name }} {{ p.profile.last_name }}{% endif %}
+              {% endfor %}
+            </div>
+            <div class="thread-preview">
+              {% with last=thread.messages.last %}
+                {% if last %}{{ last.content|truncatechars:38 }}{% else %}No messages yet{% endif %}
+              {% endwith %}
+            </div>
+          </a>
+        {% empty %}
+          <div class="no-threads">No conversations yet.<br/>Hit the button above to start one!</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="chat-main">
+      {% if selected_thread %}
+
+        <div class="chat-header">
+          <div class="chat-header-avatar">
+            {% for p in selected_thread.participants.all %}
+              {% if p != request.user %}{{ p.profile.first_name|first|upper }}{{ p.profile.last_name|first|upper }}{% endif %}
+            {% endfor %}
+          </div>
+          <div class="chat-header-name">
+            {% for p in selected_thread.participants.all %}
+              {% if p != request.user %}{{ p.profile.first_name }} {{ p.profile.last_name }}{% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          {% for msg in messages %}
+            <div class="msg-row {% if msg.sender == request.user %}me{% endif %}"
+                 data-timestamp="{{ msg.timestamp.isoformat }}">
+              <div class="msg-avatar">
+                {{ msg.sender.profile.first_name|first|upper }}{{ msg.sender.profile.last_name|first|upper }}
+              </div>
+              <div class="msg-bubble">{{ msg.content }}</div>
+            </div>
+          {% empty %}
+            <p class="msg-no-content">No messages yet — say hi! 👋</p>
+          {% endfor %}
+        </div>
+
+        <div class="chat-input-bar">
+          <input class="chat-input" id="msgInput" type="text"
+                 placeholder="Type a message…" autocomplete="off"/>
+          <button class="btn-send" id="sendBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </div>
+
+      {% else %}
+        <div class="chat-empty">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <p>Select a conversation or start a new one</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="handleBackdropClick(event)">
+    <div class="modal">
+      <h3>New Conversation</h3>
+      <input class="modal-search" id="userSearch" type="text"
+             placeholder="Search by name…" autocomplete="off"/>
+      <div class="modal-results" id="searchResults"></div>
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Hidden form for creating threads -->
+  <form id="createThreadForm" method="POST" action="{% url 'create_thread' %}" style="display:none;">
+    {% csrf_token %}
+    <input type="hidden" name="user_id" id="createThreadUserId"/>
+  </form>
+
+  <script>
+    // ── Constants ────────────────────────────────────────────────
+    const SEARCH_URL = "{% url 'search_users' %}";
+    const CSRF       = "{{ csrf_token }}";
+    {% if selected_thread %}
+    const FETCH_URL  = "{% url 'fetch_new_messages' selected_thread.id %}";
+    const SEND_URL   = "{% url 'send_message' selected_thread.id %}";
+    {% endif %}
+
+    // ── Scroll to bottom on load ─────────────────────────────────
+    const chatBox = document.getElementById('chatMessages');
+    function scrollBottom() { if (chatBox) chatBox.scrollTop = chatBox.scrollHeight; }
+    scrollBottom();
+
+    // ── Send (no page reload) ────────────────────────────────────
+    {% if selected_thread %}
+    const input   = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    async function sendMessage() {
+      const content = input.value.trim();
+      if (!content) return;
+      input.value = '';
+      input.focus();
+
+      // Append bubble immediately (optimistic)
+      appendBubble({ isMe: true, initials: 'ME', content, timestamp: new Date().toISOString() });
+
+      try {
+        await fetch(SEND_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `content=${encodeURIComponent(content)}&csrfmiddlewaretoken=${encodeURIComponent(CSRF)}`
+        });
+      } catch(e) { console.error('Send failed', e); }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+
+    // ── Auto-poll every 3 s ──────────────────────────────────────
+    function getLastTimestamp() {
+      const rows = chatBox.querySelectorAll('[data-timestamp]');
+      return rows.length ? rows[rows.length - 1].dataset.timestamp : '';
+    }
+
+    function appendBubble({ isMe, initials, content, timestamp }) {
+      // Remove the "no messages" placeholder if present
+      const placeholder = chatBox.querySelector('.msg-no-content');
+      if (placeholder) placeholder.remove();
+
+      const row = document.createElement('div');
+      row.className = `msg-row${isMe ? ' me' : ''}`;
+      row.dataset.timestamp = timestamp;
+      row.innerHTML = `
+        <div class="msg-avatar">${escHtml(initials)}</div>
+        <div class="msg-bubble">${escHtml(content)}</div>
+      `;
+      chatBox.appendChild(row);
+      scrollBottom();
+    }
+
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function poll() {
+      const since = getLastTimestamp();
+      if (!since) return; // nothing loaded yet, skip
+      try {
+        const res  = await fetch(`${FETCH_URL}?since=${encodeURIComponent(since)}`);
+        const data = await res.json();
+        data.messages.forEach(m => {
+          // Skip if we already showed it (optimistic send)
+          // We identify "mine" by is_me flag from server
+          if (!m.is_me) {
+            appendBubble({ isMe: false, initials: m.initials, content: m.content, timestamp: m.timestamp });
+          }
+        });
+      } catch(e) { /* ignore network blips */ }
+    }
+
+    setInterval(poll, 3000);
+    {% endif %}
+
+    // ── Modal ────────────────────────────────────────────────────
+    function openModal() {
+      document.getElementById('modalBackdrop').classList.add('open');
+      setTimeout(() => document.getElementById('userSearch').focus(), 50);
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+      document.getElementById('userSearch').value = '';
+      document.getElementById('searchResults').innerHTML = '';
+    }
+    function handleBackdropClick(e) {
+      if (e.target === document.getElementById('modalBackdrop')) closeModal();
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    document.getElementById('userSearch').addEventListener('input', async function() {
+      const q = this.value.trim();
+      const container = document.getElementById('searchResults');
+      if (q.length < 2) { container.innerHTML = ''; return; }
+
+      const res  = await fetch(`${SEARCH_URL}?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      container.innerHTML = '';
+
+      if (!data.users.length) {
+        container.innerHTML = '<div class="modal-no-results">No members found</div>';
+        return;
+      }
+      data.users.forEach(u => {
+        const div = document.createElement('div');
+        div.className = 'result-item';
+        div.textContent = u.name;
+        div.addEventListener('click', () => {
+          document.getElementById('createThreadUserId').value = u.id;
+          document.getElementById('createThreadForm').submit();
+        });
+        container.appendChild(div);
+      });
+    });
+  </script>
+</body>
+</html>
