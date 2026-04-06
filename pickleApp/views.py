@@ -103,7 +103,16 @@ def profile(request):
 
             img = img.crop((left, top, right, bottom))
             img = img.resize((300, 300), Image.Resampling.LANCZOS)
-            print("--- DEBUG: Resize complete ---")  # Log 3
+            print("--- DEBUG: Resize complete ---")
+
+            # --- ADD THESE LINES TO FIX THE RGBA ERROR ---
+            if img.mode in ("RGBA", "P"):
+                img = img.convert("RGB")
+                print("--- DEBUG: Converted RGBA to RGB ---")
+            # ----------------------------------------------
+
+            temp_thumb = BytesIO()
+            img.save(temp_thumb, format="JPEG", quality=90)
 
             temp_thumb = BytesIO()
             img.save(temp_thumb, format="JPEG", quality=90)
