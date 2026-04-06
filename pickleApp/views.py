@@ -16,7 +16,10 @@ from datetime import date
  # ── Auth ────────────────────────────────────────────────────────────────────
 @csrf_exempt
 def sign_in(request):
-    return render(request, 'pickleApp/sign_in.html')
+    # return render(request, 'pickleApp/sign_in.html')
+    return render(request, 'pickleApp/sign_in.html', {
+        'login_uri': request.build_absolute_uri('/auth-receiver/')
+    })
  
 @csrf_exempt
 def auth_receiver(request):
@@ -96,14 +99,23 @@ def messaging_home(request):
     threads = request.user.threads.all().order_by('-updated_at')
     selected_thread = threads.first() if threads.exists() else None
     messages = selected_thread.messages.all() if selected_thread else []
-    return render(request, 'pickleApp/messages.html', {'threads': threads, 'selected_thread': selected_thread, 'messages': messages})
+    return render(request, 'pickleApp/messages3.html', {
+        'threads':         threads,
+        'selected_thread': selected_thread,
+        'messages':        messages,
+    })
+
 
 @login_required
 def thread_view(request, thread_id):
-    thread = get_object_or_404(MessageThread, id=thread_id, participants=request.user)
+    thread  = get_object_or_404(MessageThread, id=thread_id, participants=request.user)
     threads = request.user.threads.all().order_by('-updated_at')
-    messages = thread.messages.all()
-    return render(request, 'pickleApp/messages.html', {'threads': threads,'selected_thread': thread,'messages': messages,})
+    return render(request, 'pickleApp/messages3.html', {
+        'threads':         threads,
+        'selected_thread': thread,
+        'messages':        thread.messages.all(),
+    })
+
 
 @login_required
 def fetch_new_messages(request, thread_id):
@@ -111,55 +123,74 @@ def fetch_new_messages(request, thread_id):
     last_timestamp = request.GET.get('since')
     if last_timestamp:
         from django.utils.dateparse import parse_datetime
-        last_dt = parse_datetime(last_timestamp)
+        last_dt      = parse_datetime(last_timestamp)
         new_messages = thread.messages.filter(timestamp__gt=last_dt)
     else:
         new_messages = thread.messages.none()
-    
-    data = [{'sender':f"{msg.sender.profile.first_name} {msg.sender.profile.last_name}", 'content': msg.content, 'timestamp': msg.timestamp.isoformat()} for msg in new_messages]
-    from django.http import JsonResponse
+
+    data = []
+    for msg in new_messages:
+        p = msg.sender.profile
+        data.append({
+            'sender_id': str(msg.sender.id),
+            'sender':    f"{p.first_name} {p.last_name}",
+            'initials':  f"{p.first_name[:1].upper()}{p.last_name[:1].upper()}",
+            'is_me':     msg.sender == request.user,
+            'content':   msg.content,
+            'timestamp': msg.timestamp.isoformat(),
+        })
     return JsonResponse({'messages': data})
+
 
 @login_required
 def send_message(request, thread_id):
+    """Accepts POST, saves message, returns JSON so the page never reloads."""
     if request.method == 'POST':
-        thread = get_object_or_404(MessageThread, id=thread_id, participants=request.user)
-        content = request.POST.get('content')
+        thread  = get_object_or_404(MessageThread, id=thread_id, participants=request.user)
+        content = request.POST.get('content', '').strip()
         if content:
-            Message.objects.create(thread=thread, sender=request.user, content=content)
-            thread.save()  # updates updated_at
-    return redirect('thread_view', thread_id=thread_id)
+            msg = Message.objects.create(thread=thread, sender=request.user, content=content)
+            thread.save()  # bumps updated_at so sidebar order stays correct
+            p = request.user.profile
+            return JsonResponse({
+                'ok':       True,
+                'sender_id': str(request.user.id),
+                'initials': f"{p.first_name[:1].upper()}{p.last_name[:1].upper()}",
+                'is_me':    True,
+                'content':  content,
+                'timestamp': msg.timestamp.isoformat(),
+            })
+    return JsonResponse({'ok': False}, status=400)
+
 
 @login_required
 def search_users(request):
-    query = request.GET.get('q', '')
+    query   = request.GET.get('q', '')
     results = []
     if query:
         profiles = Profile.objects.filter(
             Q(first_name__icontains=query) | Q(last_name__icontains=query)
         ).exclude(user=request.user)
-        results = [{'id': p.user.id, 'name': f'{p.first_name} {p.last_name}'} for p in profiles]
+        results = [
+            {'id': str(p.user.id), 'name': f'{p.first_name} {p.last_name}'}
+            for p in profiles
+        ]
     return JsonResponse({'users': results})
+
 
 @login_required
 def create_thread(request):
     if request.method == 'POST':
-        user_id = request.POST.get('user_id')
-        other_user = get_object_or_404(User, id=user_id)
-        
-        # Check if thread already exists between these two users
-        existing = MessageThread.objects.filter(
+        other_user = get_object_or_404(User, id=request.POST.get('user_id'))
+        existing   = MessageThread.objects.filter(
             participants=request.user
         ).filter(
             participants=other_user
-        ).annotate(
-            count=models.Count('participants')
-        ).filter(count=2).first()
-        
+        ).annotate(count=models.Count('participants')).filter(count=2).first()
+
         if existing:
             return redirect('thread_view', thread_id=existing.id)
-        
-        # Create new thread
+
         thread = MessageThread.objects.create()
         thread.participants.add(request.user, other_user)
         return redirect('thread_view', thread_id=thread.id)
