@@ -87,8 +87,6 @@ def home(request):
 def profile(request):
     prof = get_object_or_404(Profile, user=request.user)
     if request.method == 'POST' and request.FILES.get('profile_picture'):
-        git
-        add.
         uploaded_img = request.FILES['profile_picture']
         img = Image.open(uploaded_img)
 
