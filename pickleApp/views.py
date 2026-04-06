@@ -87,26 +87,18 @@ def home(request):
 def profile(request):
     prof = get_object_or_404(Profile, user=request.user)
     if request.method == 'POST' and request.FILES.get('profile_picture'):
-
         try:
             uploaded_img = request.FILES['profile_picture']
             img = Image.open(uploaded_img)
 
             width, height = img.size
             min_side = min(width, height)
-            left = (width - min_side) / 2
-            top = (height - min_side) / 2
-            right = (width + min_side) / 2
-            bottom = (height + min_side) / 2
-
-            img = img.crop((left, top, right, bottom))
-            img = img.resize((300, 300), Image.Resampling.LANCZOS)
+            left, top = (width - min_side) / 2, (height - min_side) / 2
+            right, bottom = (width + min_side) / 2, (height + min_side) / 2
+            img = img.crop((left, top, right, bottom)).resize((300, 300), Image.Resampling.LANCZOS)
 
             if img.mode in ("RGBA", "P"):
                 img = img.convert("RGB")
-
-            temp_thumb = BytesIO()
-            img.save(temp_thumb, format="JPEG", quality=90)
 
             temp_thumb = BytesIO()
             img.save(temp_thumb, format="JPEG", quality=90)
@@ -120,6 +112,10 @@ def profile(request):
                 ContentFile(temp_thumb.read()),
                 save=True
             )
+            return redirect('profile')
+
+        except Exception as e:
+            print(f"Error processing image: {e}")
             return redirect('profile')
 
     if prof.profile_picture:
@@ -136,6 +132,7 @@ def profile(request):
         'picture': picture_url,
         'email_verified': request.session.get('user_data', {}).get('email_verified', False),
     }
+
     return render(request, 'pickleApp/profile.html', context)
 
 # ── Messaging ────────────────────────────────────────────────────────────────
