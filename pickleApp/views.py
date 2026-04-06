@@ -87,13 +87,11 @@ def home(request):
 def profile(request):
     prof = get_object_or_404(Profile, user=request.user)
     if request.method == 'POST' and request.FILES.get('profile_picture'):
-        print("--- DEBUG: Upload started ---")  # Log 1
+
         try:
             uploaded_img = request.FILES['profile_picture']
             img = Image.open(uploaded_img)
-            print("--- DEBUG: Image opened with Pillow ---")  # Log 2
 
-            # Resize logic...
             width, height = img.size
             min_side = min(width, height)
             left = (width - min_side) / 2
@@ -103,13 +101,9 @@ def profile(request):
 
             img = img.crop((left, top, right, bottom))
             img = img.resize((300, 300), Image.Resampling.LANCZOS)
-            print("--- DEBUG: Resize complete ---")
 
-            # --- ADD THESE LINES TO FIX THE RGBA ERROR ---
             if img.mode in ("RGBA", "P"):
                 img = img.convert("RGB")
-                print("--- DEBUG: Converted RGBA to RGB ---")
-            # ----------------------------------------------
 
             temp_thumb = BytesIO()
             img.save(temp_thumb, format="JPEG", quality=90)
@@ -117,7 +111,6 @@ def profile(request):
             temp_thumb = BytesIO()
             img.save(temp_thumb, format="JPEG", quality=90)
             temp_thumb.seek(0)
-            print("--- DEBUG: Image converted to BytesIO ---")  # Log 4
 
             if prof.profile_picture:
                 prof.profile_picture.delete(save=False)
@@ -127,41 +120,7 @@ def profile(request):
                 ContentFile(temp_thumb.read()),
                 save=True
             )
-            print("--- DEBUG: Save successful ---")  # Log 5
             return redirect('profile')
-
-        except Exception as e:
-            print(f"--- DEBUG ERROR: {e} ---")  # THIS WILL CATCH THE EXACT ERROR
-            raise e
-
-    # if request.method == 'POST' and request.FILES.get('profile_picture'):
-    #     uploaded_img = request.FILES['profile_picture']
-    #     img = Image.open(uploaded_img)
-    #
-    #     width, height = img.size
-    #     min_side = min(width, height)
-    #
-    #     left = (width - min_side) / 2
-    #     top = (height - min_side) / 2
-    #     right = (width + min_side) / 2
-    #     bottom = (height + min_side) / 2
-    #
-    #     img = img.crop((left, top, right, bottom))
-    #     img = img.resize((300, 300), Image.LANCZOS)
-    #
-    #     temp_thumb = BytesIO()
-    #     img.save(temp_thumb, format="JPEG", quality=90)
-    #     temp_thumb.seek(0)
-    #
-    #     if prof.profile_picture:
-    #         prof.profile_picture.delete(save=False)
-    #
-    #     prof.profile_picture.save(
-    #         f"user_{request.user.id}.jpg",
-    #         ContentFile(temp_thumb.read()),
-    #         save=True
-    #     )
-    #     return redirect('profile')
 
     if prof.profile_picture:
         picture_url = prof.profile_picture.url
