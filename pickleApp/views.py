@@ -15,6 +15,7 @@ from datetime import date
 from PIL import Image
 from io import BytesIO
 from django.core.files.base import ContentFile
+import time
 
  # ── Auth ────────────────────────────────────────────────────────────────────
 @csrf_exempt
@@ -121,13 +122,15 @@ def profile(request):
             if prof.profile_picture:
                 prof.profile_picture.delete(save=False)
 
+            timestamp = int(time.time())
+            filename = f"user_{request.user.id}_{timestamp}.jpg"
+
             prof.profile_picture.save(
-                f"user_{request.user.id}.jpg",
+                filename,
                 ContentFile(temp_thumb.read()),
                 save=True
             )
             prof.save()
-
             return redirect('profile')
 
         except Exception as e:
