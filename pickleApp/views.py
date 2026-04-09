@@ -76,22 +76,9 @@ def home(request):
     announcements = Announcement.objects.order_by('-pinned', '-published_at')[:10]
     events_registered = EventRSVP.objects.filter(user=request.user).count() if request.user.is_authenticated else 0
 
-    picture_url = 'https://via.placeholder.com/80'
-    if request.user.is_authenticated:
-        try:
-            prof = Profile.objects.get(user=request.user)
-            if prof.profile_picture:
-                picture_url = prof.profile_picture.url
-            else:
-                # Make sure the last argument here matches your variable name 'picture_url'
-                picture_url = request.session.get('user_data', {}).get('picture', picture_url)
-        except Profile.DoesNotExist:
-            pass
-
     context = {
         'announcements': announcements,
         'events_registered': events_registered,
-        'picture': picture_url,
     }
 
     if request.user.is_staff:
@@ -139,18 +126,12 @@ def profile(request):
 
     prof.refresh_from_db()
 
-    if prof.profile_picture:
-        picture_url = prof.profile_picture.url
-    else:
-        picture_url = request.session.get('user_data', {}).get('picture', 'https://via.placeholder.com/80')
-
     context = {
         'profile': prof,
         'email': request.user.email,
         'role': 'Officer' if request.user.is_staff else 'Member',
         'events_registered': EventRSVP.objects.filter(user=request.user).count(),
         'events_attended': EventRSVP.objects.filter(user=request.user, status='attended').count(),
-        'picture': picture_url,
         'email_verified': request.session.get('user_data', {}).get('email_verified', False),
     }
 
@@ -303,20 +284,8 @@ def event_signup(request, event_id):
 def execHome(request):
     announcements = Announcement.objects.order_by('-published_at')[:5]
 
-    # --- ADD THIS: Picture Logic ---
-    picture_url = 'https://via.placeholder.com/80'
-    try:
-        prof = Profile.objects.get(user=request.user)
-        if prof.profile_picture:
-            picture_url = prof.profile_picture.url
-        else:
-            picture_url = request.session.get('user_data', {}).get('picture', picture_url)
-    except Profile.DoesNotExist:
-        pass
-
     context = {
         'announcements': announcements,
-        'picture': picture_url,  # This sends the photo to the navbar
         'events_registered': EventRSVP.objects.filter(user=request.user).count(),
     }
     return render(request, 'pickleApp/execHome.html', context)
