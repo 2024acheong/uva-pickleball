@@ -88,7 +88,7 @@ celerybeat-schedule
 *.sage.py
 
 # Environments
-.env
+core/.env
 .venv
 env/
 venv/
@@ -111,13 +111,6 @@ venv.bak/
 .dmypy.json
 dmypy.json
 
-.idea/workspace.xml
-
-# Specific project secrets
-core/.env
-
-staticfiles/
-
-media/
-
 .idea/
+
+db.sqlite3
