@@ -19,12 +19,7 @@
 <div style="padding: 2rem 0;">
     <h2 class="section-heading">Officer Tools</h2>
     <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem;">
-        <a href="{% url 'manage_roles' %}" style="text-decoration:none;">
-            <div style="background:#232D4B; color:white; padding:20px 30px; border-radius:8px; text-align:center; cursor:pointer; min-width:150px;">
-                <div style="font-size:2rem;">👥</div>
-                <div style="font-weight:700; margin-top:8px;">Manage Roles</div>
-            </div>
-        </a>
+        {# Manage Roles is intentionally NOT here — that belongs to User Administrators only #}
         <a href="{% url 'events' %}" style="text-decoration:none;">
             <div style="background:#E57200; color:white; padding:20px 30px; border-radius:8px; text-align:center; cursor:pointer; min-width:150px;">
                 <div style="font-size:2rem;">📅</div>
