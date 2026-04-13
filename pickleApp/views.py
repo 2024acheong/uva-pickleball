@@ -248,7 +248,7 @@ def dev_login(request):
     return redirect('home')"""
 
 # ── Events ────────────────────────────────────────────────────────────────
-@login_required
+# @login_required
 def events(request):
     events = Event.objects.all().order_by('start_time')
     locations = Location.objects.all()

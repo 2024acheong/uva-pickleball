@@ -73,11 +73,20 @@ class Membership(models.Model):
     notes = models.TextField(null=True, blank=True)
 
 class Announcement(models.Model):
+    CATEGORY_CHOICES = [
+        ('tournament', 'Tournament'),
+        ('event', 'Event'),
+        ('social', 'Social'),
+        ('merch', 'Merch Drop'),
+    ]
+    
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     season = models.ForeignKey(Season, on_delete=models.CASCADE)
     title = models.CharField(max_length=255)
     body = models.TextField()
     visibility = models.CharField(max_length=50)
+    # image = models.ImageField(upload_to='announcements/', null=True, blank=True)
+    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, null=True, blank=True)
     pinned = models.BooleanField(default=False)
     published_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
