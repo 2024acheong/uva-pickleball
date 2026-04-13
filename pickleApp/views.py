@@ -91,9 +91,8 @@ def home(request):
 
     if is_officer(request.user):
         return render(request, 'pickleApp/execHome.html', context)
-
-    return render(request, 'pickleApp/home.html', context)
-
+    else:
+        return render(request, 'pickleApp/home.html', context)
 
 # ── Profile ───────────────────────────────────────────────────────────────────
 
