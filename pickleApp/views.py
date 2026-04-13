@@ -464,3 +464,49 @@ def join_club(request):
     if request.method == 'POST':
         submitted_email = request.POST.get('email', '').strip()
     return render(request, 'pickleApp/join_club.html', {'submitted_email': submitted_email})
+
+
+@login_required
+def merch(request):
+    if is_user_admin(request.user):
+        return redirect('manage_roles')
+
+    products = [
+        {
+            'name': 'Hoodie Pickleball',
+            'caption': 'Designed for comfort on and off the court, our club hoodie features a soft cotton blend with a modern fit.',
+            'price': '45.00',
+            'badge': 'New Arrival',
+            'art_class': 'art-tee',
+            'image': 'pickleApp/images/UVAHoodie.jpeg',
+        },
+        {
+            'name': 'HEAD Radical PRO15 Pickleball Paddle',
+            'caption': 'mico-forged raw carbon performance for a perfectly balanced, responsive playing experience',
+            'price': '199.95',
+            'badge': 'Limited Edition',
+            'art_class': 'art-tee',
+            'image': 'pickleApp/images/HeadRadicalProX.jpg',
+        },
+        {
+            'name': 'HEAD Radical TOUR EX15 Pickleball Paddle',
+            'caption': 'Consistent feel with explosive yet controlled performance, featuring an extended shape for extra reach',
+            'price': '169.95',
+            'badge': 'New Arrival',
+            'art_class': 'art-tee',
+            'image': 'pickleApp/images/RadicalTour.jpg',
+        },
+        {
+            'name': 'LifeTime LT Pro 48-3 pack',
+            'caption': 'Designed for players who want a fast, true, and durable pickleball,',
+            'price': '12.99',
+            'badge': '',
+            'art_class': 'art-tee',
+            'image': 'pickleApp/images/LifetimePb.jpg',
+        },
+
+    ]
+
+    return render(request, 'pickleApp/merch.html', {
+        'products': products,
+    })

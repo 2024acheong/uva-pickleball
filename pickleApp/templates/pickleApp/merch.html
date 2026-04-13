@@ -1,0 +1,496 @@
+{% extends 'pickleApp/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  .merch-shell {
+    --merch-surface: #ffffff;
+    --merch-bg: linear-gradient(180deg, #fcfcfb 0%, #f2f2ef 100%);
+    --merch-border: #e7e3dc;
+    --merch-text: #2f3137;
+    --merch-muted: #6b6f76;
+    --merch-orange: #d97821;
+    --merch-orange-deep: #b75d10;
+    --merch-navy: #1f2f53;
+    --merch-cream: #f5f1ea;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .merch-hero {
+    display: grid;
+    gap: 0.65rem;
+    max-width: 760px;
+    padding-top: 0.25rem;
+  }
+
+  .merch-hero h1 {
+    font-size: clamp(2.7rem, 6vw, 4.4rem);
+    line-height: 0.95;
+    letter-spacing: -0.06em;
+    color: var(--merch-text);
+    font-weight: 900;
+  }
+
+  .merch-hero p {
+    max-width: 640px;
+    color: var(--merch-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .merch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .merch-card {
+    background: var(--merch-surface);
+    border: 1px solid var(--merch-border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(18, 24, 39, 0.06);
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  .merch-art {
+    position: relative;
+    min-height: 250px;
+    background: var(--merch-bg);
+    border-bottom: 1px solid rgba(231, 227, 220, 0.8);
+    overflow: hidden;
+  }
+
+  .merch-art.has-image::before,
+  .merch-art.has-image::after {
+    display: none;
+  }
+
+  .merch-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    padding: 1rem;
+  }
+
+  .merch-badge {
+    position: absolute;
+    top: 0.85rem;
+    left: 0.85rem;
+    z-index: 2;
+    background: #eff2f8;
+    color: #5c6472;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.38rem 0.6rem;
+    border-radius: 999px;
+  }
+
+  .merch-art::before,
+  .merch-art::after {
+    content: "";
+    position: absolute;
+  }
+
+  .art-tee::before {
+    width: 138px;
+    height: 168px;
+    left: 50%;
+    top: 42px;
+    transform: translateX(-50%);
+    background: var(--merch-navy);
+    clip-path: polygon(20% 8%, 35% 0, 65% 0, 80% 8%, 100% 18%, 91% 35%, 82% 31%, 82% 100%, 18% 100%, 18% 31%, 9% 35%, 0 18%);
+    border-radius: 20px;
+    box-shadow: 0 18px 26px rgba(14, 23, 41, 0.18);
+  }
+
+  .art-tee::after {
+    content: "UVA";
+    left: 50%;
+    top: 118px;
+    transform: translateX(-50%);
+    color: #f28c2b;
+    font-weight: 900;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+  }
+
+  .art-paddle::before {
+    width: 108px;
+    height: 158px;
+    left: 50%;
+    top: 24px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #e78b2c 0%, #d56f1b 100%);
+    border-radius: 34px 34px 44px 44px;
+    clip-path: polygon(14% 0, 86% 0, 100% 28%, 74% 100%, 26% 100%, 0 28%);
+    box-shadow: 0 18px 26px rgba(213, 111, 27, 0.24);
+  }
+
+  .art-paddle::after {
+    width: 18px;
+    height: 90px;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #283754 0%, #162135 100%);
+    border-radius: 8px;
+    box-shadow: 0 0 0 6px #22314d inset;
+  }
+
+  .art-hat::before {
+    width: 156px;
+    height: 92px;
+    left: 50%;
+    top: 58px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #ffffff 0 56%, #ef7d25 56% 100%);
+    border-radius: 90px 90px 28px 28px;
+    box-shadow: 0 18px 26px rgba(23, 29, 46, 0.12);
+  }
+
+  .art-hat::after {
+    width: 118px;
+    height: 40px;
+    left: 50%;
+    top: 122px;
+    transform: translateX(-50%);
+    background: #ef7d25;
+    border-radius: 0 0 60px 60px;
+    clip-path: ellipse(50% 56% at 50% 0);
+  }
+
+  .art-hoodie::before {
+    width: 154px;
+    height: 174px;
+    left: 50%;
+    top: 36px;
+    transform: translateX(-50%);
+    background: var(--merch-navy);
+    clip-path: polygon(30% 0, 43% 10%, 57% 10%, 70% 0, 86% 16%, 100% 34%, 88% 48%, 84% 100%, 16% 100%, 12% 48%, 0 34%, 14% 16%);
+    border-radius: 26px;
+    box-shadow: 0 20px 28px rgba(19, 27, 44, 0.18);
+  }
+
+  .art-hoodie::after {
+    content: "UVA";
+    left: 50%;
+    top: 108px;
+    transform: translateX(-50%);
+    color: #f28c2b;
+    font-weight: 900;
+    font-size: 1.75rem;
+    letter-spacing: 0.05em;
+  }
+
+  .art-bottle::before {
+    width: 54px;
+    height: 168px;
+    left: 50%;
+    top: 34px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #cfd3d8 0%, #fdfdfd 22%, #c5c9cf 100%);
+    border-radius: 18px 18px 20px 20px;
+    box-shadow: 0 18px 26px rgba(70, 76, 88, 0.16);
+  }
+
+  .art-bottle::after {
+    width: 26px;
+    height: 24px;
+    left: 50%;
+    top: 18px;
+    transform: translateX(-50%);
+    background: #ef7d25;
+    border-radius: 10px 10px 6px 6px;
+  }
+
+  .art-balls::before {
+    width: 146px;
+    height: 146px;
+    left: 50%;
+    top: 54px;
+    transform: translateX(-50%);
+    background:
+      radial-gradient(circle at 35px 36px, #ebdd4f 0 26px, transparent 27px),
+      radial-gradient(circle at 108px 42px, #ebdd4f 0 26px, transparent 27px),
+      radial-gradient(circle at 42px 108px, #ebdd4f 0 26px, transparent 27px),
+      radial-gradient(circle at 108px 112px, #ebdd4f 0 26px, transparent 27px);
+  }
+
+  .art-balls::after {
+    width: 162px;
+    height: 130px;
+    left: 50%;
+    top: 42px;
+    transform: translateX(-50%);
+    border: 8px solid rgba(255, 255, 255, 0.72);
+    border-radius: 16px;
+  }
+
+  .art-shorts::before {
+    width: 136px;
+    height: 128px;
+    left: 50%;
+    top: 78px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #4b4f56 0%, #2f3238 100%);
+    clip-path: polygon(10% 0, 90% 0, 100% 22%, 90% 100%, 56% 100%, 50% 50%, 44% 100%, 10% 100%, 0 22%);
+    border-radius: 16px;
+    box-shadow: 0 18px 24px rgba(34, 37, 44, 0.18);
+  }
+
+  .art-shorts::after {
+    width: 6px;
+    height: 112px;
+    right: calc(50% - 68px);
+    top: 84px;
+    background: #ef7d25;
+    border-radius: 999px;
+  }
+
+  .art-duffel::before {
+    width: 154px;
+    height: 88px;
+    left: 50%;
+    top: 108px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #253a61 0%, #162642 100%);
+    border-radius: 18px;
+    box-shadow: 0 18px 26px rgba(22, 38, 66, 0.22);
+  }
+
+  .art-duffel::after {
+    width: 90px;
+    height: 42px;
+    left: 50%;
+    top: 76px;
+    transform: translateX(-50%);
+    border: 8px solid #1e3153;
+    border-bottom: 0;
+    border-radius: 44px 44px 0 0;
+  }
+
+  .merch-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1rem 1rem 1.1rem;
+    flex: 1;
+  }
+
+  .merch-card h2 {
+    font-size: 1.28rem;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: var(--merch-text);
+    font-weight: 900;
+  }
+
+  .merch-card p {
+    color: var(--merch-muted);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .merch-card-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .merch-price {
+    color: #8c4b11;
+    font-size: 1.9rem;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+  }
+
+  .merch-price span {
+    font-size: 1rem;
+    vertical-align: top;
+    margin-right: 0.08rem;
+  }
+
+  .merch-cta {
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, var(--merch-orange) 0%, var(--merch-orange-deep) 100%);
+    color: #fff;
+    padding: 0.78rem 1rem;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    cursor: pointer;
+    box-shadow: 0 10px 18px rgba(183, 93, 16, 0.24);
+  }
+
+  .order-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.8fr);
+    gap: 1.5rem;
+    align-items: center;
+    background: #f8f6f2;
+    border: 1px solid var(--merch-border);
+    border-radius: 22px;
+    padding: 1.6rem;
+    margin-top: 0.4rem;
+  }
+
+  .order-copy {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .order-copy h3 {
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--merch-text);
+    font-weight: 900;
+  }
+
+  .order-copy p {
+    color: var(--merch-muted);
+    line-height: 1.7;
+    font-size: 0.96rem;
+    max-width: 640px;
+  }
+
+  .order-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .order-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: #fff;
+    border: 1px solid var(--merch-border);
+    color: var(--merch-text);
+    border-radius: 999px;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .order-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--merch-orange);
+    flex-shrink: 0;
+  }
+
+  .order-image {
+    min-height: 200px;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 14px 28px rgba(22, 28, 40, 0.1);
+  }
+
+  .order-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 1180px) {
+    .merch-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .merch-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .order-panel {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .merch-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .merch-card-footer {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .merch-cta {
+      width: 100%;
+    }
+  }
+</style>
+
+<section class="merch-shell">
+  <header class="merch-hero">
+    <h1>Official Gear</h1>
+    <p>
+      Rep the club wherever you go. Our performance collection is made for the fast, competitive energy of Charlottesville pickleball.
+    </p>
+  </header>
+
+  <section class="merch-grid" aria-label="Official gear products">
+    {% for product in products %}
+      <article class="merch-card">
+        <div class="merch-art {% if product.image %}has-image{% else %}{{ product.art_class }}{% endif %}">
+          {% if product.badge %}
+            <span class="merch-badge">{{ product.badge }}</span>
+          {% endif %}
+          {% if product.image %}
+            <img src="{% static product.image %}" alt="{{ product.name }}">
+          {% endif %}
+        </div>
+        <div class="merch-card-body">
+          <div>
+            <h2>{{ product.name }}</h2>
+            <p>{{ product.caption }}</p>
+          </div>
+          <div class="merch-card-footer">
+            <div class="merch-price"><span>$</span>{{ product.price }}</div>
+            <button class="merch-cta" type="button">Request Purchase</button>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+
+  <section class="order-panel">
+    <div class="order-copy">
+      <h3>How to Order</h3>
+      <p>
+        Merchandise is currently available for club members and the UVA community. After clicking
+        “Request Purchase,” an officer will contact you by email to arrange payment and pickup at the Snyder
+        Tennis Center.
+      </p>
+      <div class="order-meta">
+        <div class="order-chip"><span class="order-dot"></span>On-Campus Pickup</div>
+        <div class="order-chip"><span class="order-dot"></span>Official UVA Licensed</div>
+      </div>
+    </div>
+    <div class="order-image">
+      <img src="{% static 'pickleApp/images/Social.jpg' %}" alt="UVA Pickleball courtside photo">
+    </div>
+  </section>
+</section>
+{% endblock %}
