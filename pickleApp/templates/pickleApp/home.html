@@ -2,9 +2,337 @@
 {% block title %}Home | UVA Pickleball{% endblock %}
 {% load static %}
 {% block content %}
+<style>
+  /* Announcements Section Styles */
+  .announcements-section {
+    width: 100%;
+    margin: 60px 0;
+  }
+
+  .announcements-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 40px;
+    gap: 20px;
+  }
+
+  .announcements-header-left h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #ff6b35;
+    margin: 0 0 8px 0;
+  }
+
+  .announcements-header-left h2 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #1a1a1a;
+    margin: 0;
+  }
+
+  .announcements-header-right {
+    flex-shrink: 0;
+  }
+
+  .btn-view-all {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #ff6b35 0%, #f85c3a 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-view-all:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
+  }
+
+  .announcements-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    width: 100%;
+  }
+
+  .ann-card-modern {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .ann-card-modern:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+  }
+
+  .ann-card-image {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, #ff6b35 0%, #003d7a 100%);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ann-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ann-card-image::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  .ann-card-content {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .ann-category-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    width: fit-content;
+  }
+
+  .ann-category-tournament {
+    background: #ffe5cc;
+    color: #c85a00;
+  }
+
+  .ann-category-event {
+    background: #cce5ff;
+    color: #003d7a;
+  }
+
+  .ann-category-social {
+    background: #e5f0cc;
+    color: #4a6b00;
+  }
+
+  .ann-category-merch {
+    background: #f0ccff;
+    color: #6b004a;
+  }
+
+  .ann-card-modern h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0 0 12px 0;
+    line-height: 1.4;
+  }
+
+  .ann-card-modern p {
+    font-size: 0.95rem;
+    color: #666;
+    line-height: 1.6;
+    margin: 0 0 16px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex-grow: 1;
+  }
+
+  .ann-card-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #999;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+  }
+
+  .ann-card-footer svg {
+    width: 16px;
+    height: 16px;
+    stroke: #ff6b35;
+  }
+
+  .no-announcements-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 1024px) {
+    .announcements-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .announcements-header-left h2 {
+      font-size: 2rem;
+    }
+
+    .announcements-header {
+      margin-bottom: 30px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .announcements-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .announcements-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .announcements-header-left h2 {
+      font-size: 1.75rem;
+    }
+
+    .ann-card-image {
+      height: 160px;
+    }
+
+    .ann-card-content {
+      padding: 18px;
+    }
+  }
+
+  .sponsor-section {
+    width: 100%;
+    background: #000000;
+    border-radius: 24px;
+    padding: 12px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .partners-card {
+    background: #000000;
+    border: 1px solid #111111;
+  }
+
+  .partners-card .card-header {
+    color: #ffffff;
+  }
+
+  .partners-card .card-body {
+    padding-top: 0;
+  }
+
+  .sponsor-title {
+    color: #b8b8b8;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .sponsor-logos {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+
+  .sponsor-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 18px;
+    min-width: 180px;
+    min-height: 92px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  }
+
+  .sponsor-logo img {
+    height: 64px;
+    width: auto;
+    max-width: 170px;
+    object-fit: contain;
+    filter: grayscale(100%);
+    opacity: 0.95;
+    transition: filter 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .sponsor-logo:hover img {
+    filter: grayscale(0%);
+    transform: scale(1.06);
+    opacity: 1;
+  }
+
+  .sponsor-logo-light img {
+    filter: none;
+    opacity: 1;
+  }
+
+  .sponsor-logo-light {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  @media (max-width: 640px) {
+    .sponsor-section {
+      padding: 30px 18px;
+    }
+
+    .sponsor-logos {
+      gap: 18px;
+    }
+
+    .sponsor-logo {
+      min-width: 150px;
+      min-height: 82px;
+      padding: 12px 14px;
+    }
+
+    .sponsor-logo img {
+      height: 52px;
+      max-width: 145px;
+    }
+  }
+</style>
 <!-- HERO -->
     <section class="hero">
-      <img src="{% static 'pickleApp/images/hero-pickleball.png' %}"
+      <img src="{% static 'pickleApp/images/UVATeam.jpeg' %}"
            alt="Students playing pickleball at UVA"/>
       <div class="hero-overlay"></div>
       <div class="hero-body">
@@ -15,38 +343,68 @@
       </div>
     </section>
 
-    <!-- TWO-COL -->
-    <div class="two-col">
-
-      <!-- ANNOUNCEMENTS -->
-      <div>
-        <h2 class="section-heading">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          Club Announcements
-        </h2>
-
-        <div class="announcements">
-          {% for ann in announcements %}
-          <div class="ann-card {% if ann.pinned %}pinned{% endif %}">
-            <div class="ann-top">
-              <span class="ann-title">{{ ann.title }}</span>
-              <span class="ann-date">
-                {% if ann.published_at %}{{ ann.published_at|date:"M d" }}{% endif %}
-              </span>
-            </div>
-            <p class="ann-body">{{ ann.body }}</p>
-          </div>
-          {% empty %}
-          <p class="no-data">No announcements yet.</p>
-          {% endfor %}
+    <!-- ANNOUNCEMENTS SECTION -->
+    <section class="announcements-section">
+      <div class="announcements-header">
+        <div class="announcements-header-left">
+          <h3>Latest News</h3>
+          <h2>Announcements</h2>
+        </div>
+        <div class="announcements-header-right">
+          <a href="/announcements/" class="btn-view-all">View All Updates</a>
         </div>
       </div>
+
+      <div class="announcements-grid">
+        {% for ann in announcements|slice:":3" %}
+        <a href="/announcements/{{ ann.id }}/" class="ann-card-modern" style="text-decoration: none; color: inherit;">
+          <div class="ann-card-image">
+            {% if ann.category == 'tournament' %}
+              <img src="{% static 'pickleApp/images/Tournament.jpeg' %}" alt="Tournament">
+            {% elif ann.category == 'social' %}
+              <img src="{% static 'pickleApp/images/Social.jpg' %}" alt="Social">
+            {% else %}
+              <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1rem;">
+                📢
+              </div>
+            {% endif %}
+          </div>
+          <div class="ann-card-content">
+            {% if ann.category %}
+              <span class="ann-category-tag ann-category-{{ ann.category|lower }}">{{ ann.category }}</span>
+            {% else %}
+              <span class="ann-category-tag ann-category-event">Announcement</span>
+            {% endif %}
+            <h3>{{ ann.title }}</h3>
+            <p>{{ ann.body }}</p>
+            <div class="ann-card-footer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              {% if ann.published_at %}
+                {{ ann.published_at|date:"M d, Y" }}
+              {% else %}
+                Recent
+              {% endif %}
+            </div>
+          </div>
+        </a>
+        {% empty %}
+        <div class="no-announcements-message">
+          <p>No announcements yet. Check back soon for updates!</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
 
       <!-- DASHBOARD -->
       <div class="right-col">
 
         <!-- Welcome card -->
-        <div class="card">
+        <!-- <div class="card">
           <div class="card-header">Welcome Back!</div>
           <div class="card-body">
             <div class="stat-box">
@@ -58,21 +416,35 @@
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
           </div>
-        </div>
+        </div> -->
 
         <!-- Partners card -->
-        <div class="card">
-          <div class="card-header">Our Partners</div>
+        <div class="card partners-card">
+
           <div class="card-body">
-            <div class="partners">
-              <span class="partner-chip">Cville Smash</span>
-              <span class="partner-chip">Selkirk Sport</span>
-              <span class="partner-chip">Bodo's Bagels</span>
-              <span class="partner-chip">UVA Intramural Sports</span>
-            </div>
-          </div>
+            <section class="sponsor-section">
+              <div class="sponsor-title">Trusted Partners</div>
+              <div class="sponsor-logos">
+                <a class="sponsor-logo" href="https://cvillesmash.com/" target="_blank" rel="noopener noreferrer" aria-label="Cville Smash">
+  <img src="{% static 'pickleApp/images/CvilleSmashLogo.png' %}" alt="Cville Smash logo">
+</a>
+
+               <a class="sponsor-logo" href="https://www.head.com/en_US/shop-pickleball?gad_source=1&gad_campaignid=23385339307&gbraid=0AAAAADcpCCvr5dlkrMKSjFfuhMnb5dWth&gclid=CjwKCAjw4ufOBhBkEiwAfuC7-VO5IDyPO4TKtqxOxBnbyPHubmIDhB666cJT9rxv3pfcGPbBciRRTBoCs7wQAvD_BwE" target="_blank" rel="noopener noreferrer" aria-label="Head Sport">
+  <img src="{% static 'pickleApp/images/HeadSportsLogo.jpg' %}" alt="Head Sport logo">
+</a>
+               
+                <a class="sponsor-logo sponsor-logo-light" href="https://www.sergiotacchini.com/" aria-label="Sergio Tacchini">
+                 <img src="{% static 'pickleApp/images/Sergio5.jpg' %}" alt="Sergio Tacchini logo">
+                </a>
+
+                <a class="sponsor-logo" href="https://www.reignstorm.com/en-us/" aria-label="Regin Storm logo">
+                  <img src="{% static 'pickleApp/images/ReignStormLogo.png' %}" alt="Regin Storm logo">
+                </a>
+              </div>
+            </section>
+
         </div>
 
       </div>
-    </div>
+    <!-- </div> -->
 {% endblock %}

@@ -46,6 +46,7 @@ class Profile(models.Model):
     phone = models.CharField(max_length=20, null=True, blank=True)
     grad_year = models.IntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
 
 class Role(models.Model):
     id = models.AutoField(primary_key=True)
@@ -72,11 +73,20 @@ class Membership(models.Model):
     notes = models.TextField(null=True, blank=True)
 
 class Announcement(models.Model):
+    CATEGORY_CHOICES = [
+        ('tournament', 'Tournament'),
+        ('event', 'Event'),
+        ('social', 'Social'),
+        ('merch', 'Merch Drop'),
+    ]
+    
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     season = models.ForeignKey(Season, on_delete=models.CASCADE)
     title = models.CharField(max_length=255)
     body = models.TextField()
     visibility = models.CharField(max_length=50)
+    # image = models.ImageField(upload_to='announcements/', null=True, blank=True)
+    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, null=True, blank=True)
     pinned = models.BooleanField(default=False)
     published_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
