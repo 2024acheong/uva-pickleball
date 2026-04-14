@@ -72,6 +72,17 @@ class Membership(models.Model):
     joined_at = models.DateTimeField(auto_now_add=True)
     notes = models.TextField(null=True, blank=True)
 
+
+class JoinClubEmail(models.Model):
+    email = models.EmailField(unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.email
+
 class Announcement(models.Model):
     CATEGORY_CHOICES = [
         ('tournament', 'Tournament'),
