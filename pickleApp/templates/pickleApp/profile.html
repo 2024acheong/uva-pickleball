@@ -230,7 +230,7 @@
 
   <div class="profile-header">
     <img class="avatar"
-         src="{{ picture }}"
+         src="{% if profile.profile_picture %}{{ profile.profile_picture.url }}{% else %}{{ picture }}{% endif %}"
          alt="Profile picture"
          referrerpolicy="no-referrer"/>
 
