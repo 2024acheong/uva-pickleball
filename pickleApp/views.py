@@ -354,7 +354,11 @@ def event_signup(request, event_id):
         return redirect('manage_roles')
     if request.method == 'POST':
         event = get_object_or_404(Event, id=event_id)
-        EventRSVP.objects.get_or_create(event=event, user=request.user, defaults={'status': 'registered'})
+        already_registered = EventRSVP.objects.filter(event=event, user=request.user).exists()
+        rsvp_count = EventRSVP.objects.filter(event=event).count()
+
+        if already_registered or not event.capacity or rsvp_count < event.capacity:
+            EventRSVP.objects.get_or_create(event=event, user=request.user, defaults={'status': 'registered'})
     return redirect('events')
 
 
