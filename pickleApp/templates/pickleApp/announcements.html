@@ -1,0 +1,414 @@
+{% extends 'pickleApp/base.html' %}
+{% block title %}Announcements | UVA Pickleball{% endblock %}
+{% load static %}
+{% block content %}
+
+<style>
+  :root {
+    --orange: #ff6b35;
+    --orange-dark: #f85c3a;
+    --navy: #003d7a;
+    --dark: #1a1a1a;
+    --muted: #888;
+    --white: #ffffff;
+    --card-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    --card-shadow-hover: 0 16px 36px rgba(0,0,0,0.15);
+  }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    background: var(--dark);
+    padding: 56px 48px 52px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(255,107,53,0.18) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .page-header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 30%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,61,122,0.25) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .page-header-inner {
+    position: relative; z-index: 1;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .page-header-eyebrow {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 10px;
+  }
+  .page-header h1 {
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  .page-header p {
+    font-size: 1.05rem;
+    color: #aaa;
+    max-width: 480px;
+  }
+
+  /* ── FILTERS ── */
+  .filters-bar {
+    background: var(--white);
+    border-bottom: 1px solid #e8e8e8;
+    padding: 0 48px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .filters-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; gap: 8px;
+    overflow-x: auto; padding: 14px 0;
+    scrollbar-width: none;
+  }
+  .filters-inner::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    padding: 7px 18px;
+    border-radius: 20px;
+    border: 1.5px solid #ddd;
+    background: transparent;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { border-color: var(--orange); color: var(--orange); }
+  .filter-btn.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--white);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .ann-main-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 48px 80px;
+  }
+
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e0e0e0;
+  }
+
+  /* ── PINNED GRID ── */
+  .pinned-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+    margin-bottom: 52px;
+  }
+
+  .ann-card {
+    background: var(--white);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+  .ann-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--card-shadow-hover);
+  }
+
+  .ann-card.pinned .card-image {
+    height: 220px;
+    background: linear-gradient(135deg, var(--orange) 0%, var(--navy) 100%);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .ann-card.pinned .card-image img { width: 100%; height: 100%; object-fit: cover; }
+
+  .pin-badge {
+    position: absolute;
+    top: 14px; left: 14px;
+    background: var(--orange);
+    color: white;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 6px;
+    z-index: 2;
+  }
+
+  .ann-card.pinned .card-body {
+    padding: 26px 28px 24px;
+    display: flex; flex-direction: column; flex: 1;
+  }
+
+  /* ── NORMAL GRID ── */
+  .normal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .ann-card.normal .card-image {
+    height: 160px;
+    background: linear-gradient(135deg, var(--orange) 0%, var(--navy) 100%);
+    position: relative;
+  }
+  .ann-card.normal .card-image img { width: 100%; height: 100%; object-fit: cover; }
+  .ann-card.normal .card-body {
+    padding: 22px 22px 20px;
+    display: flex; flex-direction: column; flex: 1;
+  }
+
+  /* ── CARD INTERNALS ── */
+  .category-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    width: fit-content;
+  }
+  .cat-tournament { background: #ffe5cc; color: #c85a00; }
+  .cat-event      { background: #cce5ff; color: #003d7a; }
+  .cat-social     { background: #e5f0cc; color: #4a6b00; }
+  .cat-merch      { background: #f0ccff; color: #6b004a; }
+  .cat-general    { background: #e8e8e8; color: #444; }
+
+  .card-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--dark);
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+  .ann-card.pinned .card-title { font-size: 1.45rem; }
+
+  .card-preview {
+    font-size: 0.92rem;
+    color: #666;
+    line-height: 1.65;
+    overflow: hidden;
+    transition: max-height 0.45s ease;
+    max-height: 3.3em;
+    -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+    flex-grow: 1;
+  }
+  .ann-card.pinned .card-preview { max-height: 4.6em; }
+  .ann-card.expanded .card-preview {
+    max-height: 600px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #f0f0f0;
+  }
+  .card-date {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .card-date svg { width: 14px; height: 14px; stroke: var(--orange); }
+
+  .expand-btn {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--orange);
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+    padding: 0;
+    transition: opacity 0.2s;
+  }
+  .expand-btn:hover { opacity: 0.75; }
+  .expand-btn svg { width: 14px; height: 14px; transition: transform 0.3s ease; }
+  .ann-card.expanded .expand-btn svg { transform: rotate(180deg); }
+
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+  }
+  .empty-state .emoji { font-size: 3rem; margin-bottom: 16px; }
+  .empty-state p { font-size: 1.1rem; }
+
+  @media (max-width: 900px) {
+    .pinned-grid { grid-template-columns: 1fr; }
+    .normal-grid { grid-template-columns: repeat(2, 1fr); }
+    .page-header { padding: 40px 24px 36px; }
+    .page-header h1 { font-size: 2.2rem; }
+    .filters-bar { padding: 0 24px; }
+    .ann-main-content { padding: 36px 24px 60px; }
+  }
+  @media (max-width: 600px) {
+    .normal-grid { grid-template-columns: 1fr; }
+    .page-header h1 { font-size: 1.8rem; }
+  }
+</style>
+
+<!-- PAGE HEADER -->
+<header class="page-header">
+  <div class="page-header-inner">
+    <div class="page-header-eyebrow">UVA Pickleball Club</div>
+    <h1>Announcements</h1>
+    <p>Stay up to date on tournaments, events, merch drops, and everything in between.</p>
+  </div>
+</header>
+
+<!-- FILTER BAR -->
+<nav class="filters-bar">
+  <div class="filters-inner">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="tournament">Tournament</button>
+    <button class="filter-btn" data-filter="event">Event</button>
+    <button class="filter-btn" data-filter="social">Social</button>
+    <button class="filter-btn" data-filter="merch">Merch</button>
+    <button class="filter-btn" data-filter="general">General</button>
+  </div>
+</nav>
+
+<!-- CONTENT -->
+<main class="ann-main-content">
+
+  <div id="pinned-section">
+    <div class="section-label">📌 Pinned</div>
+    <div class="pinned-grid" id="pinned-container"></div>
+  </div>
+
+  <div id="recent-section">
+    <div class="section-label">Recent Updates</div>
+    <div class="normal-grid" id="normal-container"></div>
+  </div>
+
+  <div id="empty-state" class="empty-state" style="display:none;">
+    <div class="emoji">📭</div>
+    <p>No announcements in this category yet.</p>
+  </div>
+
+</main>
+
+<script>
+  const announcements = [
+    {% for ann in announcements %}
+    {
+      id: {{ ann.id }},
+      title: "{{ ann.title|escapejs }}",
+      body: "{{ ann.body|escapejs }}",
+      category: "{{ ann.category|lower|escapejs }}",
+      pinned: {{ ann.pinned|yesno:"true,false" }},
+      date: "{% if ann.published_at %}{{ ann.published_at|date:'Y-m-d' }}{% else %}{{ ann.created_at|date:'Y-m-d' }}{% endif %}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ];
+
+  let activeFilter = 'all';
+
+  const catClass = { tournament:'cat-tournament', event:'cat-event', social:'cat-social', merch:'cat-merch', general:'cat-general' };
+  const catLabel = c => c ? c.charAt(0).toUpperCase() + c.slice(1) : 'General';
+  const fmtDate  = s => new Date(s + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+
+  const calIcon = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+  const chevron = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+  function buildCard(ann, isPinned) {
+    const card = document.createElement('div');
+    card.className = `ann-card ${isPinned ? 'pinned' : 'normal'}`;
+    card.dataset.category = ann.category;
+    card.innerHTML = `
+      <div class="card-image">
+        ${isPinned ? `<div class="pin-badge">📌 Pinned</div>` : ''}
+      </div>
+      <div class="card-body">
+        <span class="category-tag ${catClass[ann.category] || 'cat-general'}">${catLabel(ann.category)}</span>
+        <div class="card-title">${ann.title}</div>
+        <div class="card-preview">${ann.body}</div>
+        <div class="card-footer">
+          <div class="card-date">${calIcon()} ${fmtDate(ann.date)}</div>
+          <button class="expand-btn">Read more ${chevron()}</button>
+        </div>
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      card.classList.toggle('expanded');
+      card.querySelector('.expand-btn').innerHTML = card.classList.contains('expanded')
+        ? `Show less ${chevron()}` : `Read more ${chevron()}`;
+    });
+    return card;
+  }
+
+  function render() {
+    const pc = document.getElementById('pinned-container');
+    const nc = document.getElementById('normal-container');
+    const ps = document.getElementById('pinned-section');
+    const rs = document.getElementById('recent-section');
+    const es = document.getElementById('empty-state');
+    pc.innerHTML = nc.innerHTML = '';
+
+    const filtered = activeFilter === 'all' ? announcements : announcements.filter(a => a.category === activeFilter);
+    const sorted   = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
+    const pinned   = sorted.filter(a => a.pinned);
+    const normal   = sorted.filter(a => !a.pinned);
+
+    ps.style.display = pinned.length ? '' : 'none';
+    pinned.forEach(a => pc.appendChild(buildCard(a, true)));
+
+    rs.style.display = normal.length ? '' : 'none';
+    rs.style.marginTop = pinned.length ? '40px' : '0';
+    normal.forEach(a => nc.appendChild(buildCard(a, false)));
+
+    es.style.display = (!pinned.length && !normal.length) ? 'block' : 'none';
+  }
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  render();
+</script>
+
+{% endblock %}
