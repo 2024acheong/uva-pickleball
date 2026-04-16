@@ -101,6 +101,7 @@ class Announcement(models.Model):
     pinned = models.BooleanField(default=False)
     published_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
 
 class Location(models.Model):
     id = models.AutoField(primary_key=True)
