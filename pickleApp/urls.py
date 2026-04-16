@@ -28,6 +28,7 @@ urlpatterns = [
     path('events/create/', views.create_event, name='create_event'),
     path('events/edit/<uuid:event_id>/', views.edit_event, name='edit_event'),
     path('events/delete/<uuid:event_id>/', views.delete_event, name='delete_event'),
+    path('announcements/', views.announcements_view, name='announcements_view'),
     path('announcements/create/', views.create_announcement, name='create_announcement'),
     path('announcements/edit/<uuid:announcement_id>/', views.edit_announcement, name='edit_announcement'),
     path('announcements/delete/<uuid:announcement_id>/', views.delete_announcement, name='delete_announcement'),
