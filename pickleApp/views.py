@@ -361,6 +361,11 @@ def event_signup(request, event_id):
             EventRSVP.objects.get_or_create(event=event, user=request.user, defaults={'status': 'registered'})
     return redirect('events')
 
+def announcements_view(request):
+    return render(request, 'pickleApp/announcements.html', {
+        'announcements': Announcement.objects.all()
+    })
+
 
 # ── Messaging (members + officers only) ──────────────────────────────────────
 
