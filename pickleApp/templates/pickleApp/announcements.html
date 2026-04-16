@@ -295,18 +295,6 @@
   </div>
 </header>
 
-<!-- FILTER BAR -->
-<nav class="filters-bar">
-  <div class="filters-inner">
-    <button class="filter-btn active" data-filter="all">All</button>
-    <button class="filter-btn" data-filter="tournament">Tournament</button>
-    <button class="filter-btn" data-filter="event">Event</button>
-    <button class="filter-btn" data-filter="social">Social</button>
-    <button class="filter-btn" data-filter="merch">Merch</button>
-    <button class="filter-btn" data-filter="general">General</button>
-  </div>
-</nav>
-
 <!-- CONTENT -->
 <main class="ann-main-content">
 
@@ -331,7 +319,7 @@
   const announcements = [
     {% for ann in announcements %}
     {
-      id: {{ ann.id }},
+      id: "{{ann.id}}",
       title: "{{ ann.title|escapejs }}",
       body: "{{ ann.body|escapejs }}",
       category: "{{ ann.category|lower|escapejs }}",
@@ -384,7 +372,7 @@
     const es = document.getElementById('empty-state');
     pc.innerHTML = nc.innerHTML = '';
 
-    const filtered = activeFilter === 'all' ? announcements : announcements.filter(a => a.category === activeFilter);
+    const filtered = announcements;
     const sorted   = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
     const pinned   = sorted.filter(a => a.pinned);
     const normal   = sorted.filter(a => !a.pinned);
@@ -398,15 +386,6 @@
 
     es.style.display = (!pinned.length && !normal.length) ? 'block' : 'none';
   }
-
-  document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeFilter = btn.dataset.filter;
-      render();
-    });
-  });
 
   render();
 </script>
