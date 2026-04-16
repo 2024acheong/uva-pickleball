@@ -362,8 +362,9 @@ def event_signup(request, event_id):
     return redirect('events')
 
 def announcements_view(request):
+    announcements = Announcement.objects.all()
     return render(request, 'pickleApp/announcements.html', {
-        'announcements': Announcement.objects.all()
+        'announcements': announcements
     })
 
 
