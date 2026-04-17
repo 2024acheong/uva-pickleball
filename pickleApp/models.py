@@ -72,6 +72,17 @@ class Membership(models.Model):
     joined_at = models.DateTimeField(auto_now_add=True)
     notes = models.TextField(null=True, blank=True)
 
+
+class JoinClubEmail(models.Model):
+    email = models.EmailField(unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.email
+
 class Announcement(models.Model):
     CATEGORY_CHOICES = [
         ('tournament', 'Tournament'),
@@ -90,6 +101,7 @@ class Announcement(models.Model):
     pinned = models.BooleanField(default=False)
     published_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
 
 class Location(models.Model):
     id = models.AutoField(primary_key=True)

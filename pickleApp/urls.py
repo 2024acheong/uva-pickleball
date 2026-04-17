@@ -30,12 +30,14 @@ urlpatterns = [
     path('events/create/', views.create_event, name='create_event'),
     path('events/edit/<uuid:event_id>/', views.edit_event, name='edit_event'),
     path('events/delete/<uuid:event_id>/', views.delete_event, name='delete_event'),
+    path('announcements/', views.announcements_view, name='announcements_view'),
     path('announcements/create/', views.create_announcement, name='create_announcement'),
     path('announcements/edit/<uuid:announcement_id>/', views.edit_announcement, name='edit_announcement'),
     path('announcements/delete/<uuid:announcement_id>/', views.delete_announcement, name='delete_announcement'),
     path('announcements/pin/<uuid:announcement_id>/', views.pin_announcement, name='pin_announcement'),
     path('merch/', views.merch, name='merch'),
     path('join_club/', views.join_club, name='join_club'),
+    path('join_club/remove/<int:email_id>/', views.remove_join_club_email, name='remove_join_club_email'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

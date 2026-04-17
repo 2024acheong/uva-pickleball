@@ -8,7 +8,9 @@ from google.auth.transport import requests
 from django.contrib.auth import login, logout
 from django.utils import timezone
 from django.db import models
-from .models import MessageThread, Message, User, Profile, Announcement, Event, EventRSVP, UserRole, Role, Location, Season
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from .models import MessageThread, Message, User, Profile, Announcement, Event, EventRSVP, UserRole, Role, Location, Season, JoinClubEmail
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from datetime import date
@@ -90,6 +92,7 @@ def home(request):
     }
 
     if is_officer(request.user):
+        context['join_club_emails'] = JoinClubEmail.objects.all()
         return render(request, 'pickleApp/execHome.html', context)
     else:
         return render(request, 'pickleApp/home.html', context)
@@ -202,6 +205,7 @@ def execHome(request):
     return render(request, 'pickleApp/execHome.html', {
         'announcements':     announcements,
         'events_registered': EventRSVP.objects.filter(user=request.user).count(),
+        'join_club_emails':  JoinClubEmail.objects.all(),
     })
 
 
@@ -350,8 +354,18 @@ def event_signup(request, event_id):
         return redirect('manage_roles')
     if request.method == 'POST':
         event = get_object_or_404(Event, id=event_id)
-        EventRSVP.objects.get_or_create(event=event, user=request.user, defaults={'status': 'registered'})
+        already_registered = EventRSVP.objects.filter(event=event, user=request.user).exists()
+        rsvp_count = EventRSVP.objects.filter(event=event).count()
+
+        if already_registered or not event.capacity or rsvp_count < event.capacity:
+            EventRSVP.objects.get_or_create(event=event, user=request.user, defaults={'status': 'registered'})
     return redirect('events')
+
+def announcements_view(request):
+    announcements = Announcement.objects.all()
+    return render(request, 'pickleApp/announcements.html', {
+        'announcements': announcements
+    })
 
 
 # ── Messaging (members + officers only) ──────────────────────────────────────
@@ -461,9 +475,40 @@ def create_thread(request):
 
 def join_club(request):
     submitted_email = ''
+    error_message = ''
+    confirmation_message = ''
+
     if request.method == 'POST':
         submitted_email = request.POST.get('email', '').strip()
-    return render(request, 'pickleApp/join_club.html', {'submitted_email': submitted_email})
+        if not submitted_email:
+            error_message = 'Please enter an email address.'
+        else:
+            try:
+                validate_email(submitted_email)
+                _, created = JoinClubEmail.objects.get_or_create(email=submitted_email)
+                if created:
+                    confirmation_message = f'Thanks! We received {submitted_email}.'
+                else:
+                    confirmation_message = f'{submitted_email} is already on the club join list.'
+            except ValidationError:
+                error_message = 'Please enter a valid email address.'
+
+    return render(request, 'pickleApp/join_club.html', {
+        'submitted_email': submitted_email,
+        'error_message': error_message,
+        'confirmation_message': confirmation_message,
+    })
+
+
+@login_required
+def remove_join_club_email(request, email_id):
+    if not is_officer(request.user):
+        return redirect('home')
+
+    if request.method == 'POST':
+        get_object_or_404(JoinClubEmail, id=email_id).delete()
+
+    return redirect('home')
 
 
 @login_required
