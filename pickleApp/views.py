@@ -7,7 +7,7 @@ from google.oauth2 import id_token
 from google.auth.transport import requests
 from django.contrib.auth import login, logout
 from django.utils import timezone
-from django.db import models
+from django.db import models, transaction
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from .models import MessageThread, Message, User, Profile, Announcement, Event, EventRSVP, UserRole, Role, Location, Season, JoinClubEmail
@@ -34,6 +34,10 @@ def is_officer(user):
 
 def is_officer_or_above(user):
     return user.is_authenticated and user.is_staff  # covers officer + user admin
+
+
+def role_grants_staff(role_name):
+    return role_name.lower() in ['officer', 'admin', 'administrator']
 
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
@@ -192,16 +196,17 @@ def manage_roles(request):
             return redirect('manage_roles')
 
         if action == 'add':
-            UserRole.objects.get_or_create(user=target_user, role=role)
-            if role.name.lower() in ['officer', 'admin', 'administrator']:
-                target_user.is_staff     = True
+            with transaction.atomic():
+                UserRole.objects.filter(user=target_user).delete()
+                UserRole.objects.create(user=target_user, role=role)
+                target_user.is_staff = role_grants_staff(role.name)
                 target_user.is_superuser = False  # never elevate to user admin via UI
-                target_user.save()
+                target_user.save(update_fields=['is_staff', 'is_superuser'])
         elif action == 'remove':
-            UserRole.objects.filter(user=target_user, role=role).delete()
-            if role.name.lower() in ['officer', 'admin', 'administrator']:
+            with transaction.atomic():
+                UserRole.objects.filter(user=target_user).delete()
                 target_user.is_staff = False
-                target_user.save()
+                target_user.save(update_fields=['is_staff'])
 
         return redirect('manage_roles')
 

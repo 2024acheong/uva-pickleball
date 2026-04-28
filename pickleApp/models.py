@@ -57,6 +57,11 @@ class UserRole(models.Model):
     role = models.ForeignKey(Role, on_delete=models.CASCADE)
     assigned_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user'], name='unique_role_per_user')
+        ]
+
 class Season(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)

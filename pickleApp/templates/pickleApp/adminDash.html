@@ -259,7 +259,7 @@
 
   <div class="page">
     <h1 class="page-heading">User Role Management</h1>
-    <p class="page-sub">View and change member roles. You cannot assign the User Administrator role.</p>
+    <p class="page-sub">View and change member roles. Assigning a role replaces the current one. You cannot assign the User Administrator role.</p>
 
     <!-- Search + filter -->
     <div class="search-bar">
@@ -285,9 +285,10 @@
         </thead>
         <tbody>
           {% for user in users %}
+          {% with current_role=user.userrole_set.first %}
           <tr data-name="{% if user.profile %}{{ user.profile.first_name }} {{ user.profile.last_name }}{% endif %}"
               data-email="{{ user.email }}"
-              data-has-role="{% if user.userrole_set.all %}yes{% else %}no{% endif %}">
+              data-role="{% if current_role %}{{ current_role.role.name|lower }}{% endif %}">
             <td>
               <div class="user-name">
                 {% if user.profile %}
@@ -299,20 +300,20 @@
               <div class="user-email">{{ user.email }}</div>
             </td>
             <td>
-              {% for userrole in user.userrole_set.all %}
-                <span class="role-chip {% if userrole.role.name|lower in 'officer,admin,administrator' %}officer{% endif %}">
-                  {{ userrole.role.name }}
+              {% if current_role %}
+                <span class="role-chip {% if current_role.role.name|lower == 'officer' or current_role.role.name|lower == 'admin' or current_role.role.name|lower == 'administrator' %}officer{% endif %}">
+                  {{ current_role.role.name }}
                   <form method="POST" style="display:inline;">
                     {% csrf_token %}
                     <input type="hidden" name="user_id" value="{{ user.id }}">
-                    <input type="hidden" name="role_id" value="{{ userrole.role.id }}">
+                    <input type="hidden" name="role_id" value="{{ current_role.role.id }}">
                     <input type="hidden" name="action" value="remove">
                     <button type="submit" title="Remove role">✕</button>
                   </form>
                 </span>
-              {% empty %}
+              {% else %}
                 <span class="no-role">No role assigned</span>
-              {% endfor %}
+              {% endif %}
             </td>
             <td>
               <form class="assign-form" method="POST">
@@ -328,6 +329,7 @@
               </form>
             </td>
           </tr>
+          {% endwith %}
           {% empty %}
           <tr><td colspan="3" class="empty">No users found.</td></tr>
           {% endfor %}
@@ -345,12 +347,12 @@
       rows.forEach(row => {
         const name     = row.dataset.name.toLowerCase();
         const email    = row.dataset.email.toLowerCase();
-        const hasRole  = row.dataset.hasRole;
+        const role     = row.dataset.role;
         const matchQ   = name.includes(q) || email.includes(q);
         const matchF   =
           currentFilter === 'all' ||
-          (currentFilter === 'officer' && hasRole === 'yes') ||
-          (currentFilter === 'member'  && hasRole === 'no');
+          (currentFilter === 'officer' && role === 'officer') ||
+          (currentFilter === 'member'  && role !== 'officer');
         row.style.display = (matchQ && matchF) ? '' : 'none';
       });
     }
