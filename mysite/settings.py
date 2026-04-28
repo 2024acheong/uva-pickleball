@@ -45,8 +45,8 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-local-fallback-key')
 
 # Debug should be False in production
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
-
+# DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
+DEBUG = True
 # Static files handling for Heroku
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
