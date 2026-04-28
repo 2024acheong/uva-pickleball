@@ -136,12 +136,27 @@ def profile(request):
             return redirect('profile')
 
     prof.refresh_from_db()
+    events_registered = EventRSVP.objects.filter(user=request.user).count()
+    events_attended = EventRSVP.objects.filter(user=request.user, status='attended').count()
+
+    if events_attended >= 10:
+        skill_level = 'Advanced club player'
+    elif events_attended >= 5:
+        skill_level = 'Intermediate club player'
+    elif events_attended >= 1:
+        skill_level = 'Developing player'
+    elif events_registered > 0:
+        skill_level = 'Getting started (registered for events)'
+    else:
+        skill_level = 'New member (no events yet)'
+
     context = {
         'profile':           prof,
         'email':             request.user.email,
         'role':              'Officer' if is_officer(request.user) else 'Member',
-        'events_registered': EventRSVP.objects.filter(user=request.user).count(),
-        'events_attended':   EventRSVP.objects.filter(user=request.user, status='attended').count(),
+        'events_registered': events_registered,
+        'events_attended':   events_attended,
+        'skill_level':       skill_level,
         'picture':           request.session.get('user_data', {}).get('picture', ''),
         'email_verified':    request.session.get('user_data', {}).get('email_verified', False),
     }
